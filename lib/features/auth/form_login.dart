@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../core/store_profil.dart';
 import '../../core/app_colors.dart';
+import '../../core/servis_auth.dart';
 import '../../core/validator.dart';
 import '../../shared/kolom_teks_somniva.dart';
 import '../../shared/tombol_somniva.dart';
 import '../beranda/beranda_page.dart';
+import 'dialog_lupa_sandi.dart';
 
 /// Isian Login: email, kata sandi, tombol Masuk.
 /// Dipakai oleh tampilan web dan tampilan HP.
@@ -45,6 +47,10 @@ class _FormLoginState extends State<FormLogin> {
 
   void _masuk() {
     if (!_kunci.currentState!.validate()) return;
+    if (!ServisAuth.instance.sandiCocok(_email.text, _sandi.text)) {
+      _segera('Email atau kata sandi belum cocok.');
+      return;
+    }
     StoreProfil.instance.simpanProfil(email: _email.text.trim());
     // Sementara belum ada server: login dianggap berhasil.
     // Nanti diganti dengan pengecekan ke PHP + MySQL.
@@ -60,10 +66,18 @@ class _FormLoginState extends State<FormLogin> {
     );
   }
 
+  Future<void> _lupaSandi() async {
+    final email = await tampilkanLupaSandi(context, emailAwal: _email.text.trim());
+    if (email == null || !mounted) return;
+    _email.text = email;
+    _sandi.clear();
+    _segera('Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final lupa = TextButton(
-      onPressed: () => _segera('Fitur lupa kata sandi akan ditambahkan nanti.'),
+      onPressed: _lupaSandi,
       style: TextButton.styleFrom(
         padding: EdgeInsets.zero,
         minimumSize: const Size(0, 32),

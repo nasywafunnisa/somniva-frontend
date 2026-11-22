@@ -3,6 +3,7 @@ import '../../core/app_colors.dart';
 import '../../shared/logo_somniva.dart';
 import '../../shared/tombol_somniva.dart';
 import 'auth_web_shell.dart';
+import 'dialog_google.dart';
 import 'form_login.dart';
 import 'register_page.dart';
 
@@ -23,14 +24,7 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  static void _segera(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Masuk dengan Google akan ditambahkan nanti.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
+  static void _google(BuildContext context) => masukDenganGoogle(context);
 
   /// Isi sisi "Masuk" untuk tampilan web. Dipakai juga oleh RegisterPage,
   /// karena kedua form ada di kerangka yang sama.
@@ -47,7 +41,7 @@ class LoginPage extends StatelessWidget {
             const SizedBox(height: 14),
             TombolGaris(
               teks: 'Lanjutkan dengan Google',
-              onTap: () => _segera(context),
+              onTap: () => _google(context),
             ),
             const SizedBox(height: 14),
             const Text(
@@ -148,7 +142,7 @@ class LoginPage extends StatelessWidget {
                                     const SizedBox(height: 16),
                                     TombolGaris(
                                       teks: 'Lanjutkan dengan Google',
-                                      onTap: () => _segera(context),
+                                      onTap: () => _google(context),
                                     ),
                                   ],
                                 ),
