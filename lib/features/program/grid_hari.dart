@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/store_program.dart';
+import '../../shared/hover_angkat.dart';
 
 /// Kisi 14 hari (2 baris x 7). Ketuk hari untuk melihat tugasnya.
 class GridHari extends StatelessWidget {
@@ -63,7 +64,10 @@ class GridHari extends StatelessWidget {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: () => onPilih(hari),
-        child: AspectRatio(
+        child: HoverAngkat(
+          radius: 14,
+          naik: 3,
+          child: AspectRatio(
           aspectRatio: rasio,
           child: Container(
             decoration: BoxDecoration(
@@ -80,6 +84,7 @@ class GridHari extends StatelessWidget {
                 color: teks,
               ),
             ),
+          ),
           ),
         ),
       ),

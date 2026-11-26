@@ -134,9 +134,17 @@ class StoreProgram extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Mulai program dari Hari 1 lagi (semua centang dihapus).
+  void mulaiUlang() {
+    _mulai = _hariIni();
+    _centang.clear();
+    notifyListeners();
+  }
+
   /// KHUSUS DEMO: maju satu hari supaya hari berikutnya bisa diperlihatkan.
   void majuSatuHariDemo() {
     if (hariAktif >= total) return;
+    _centang[hariAktif] = {0, 1, 2}; // demo: hari yang ditinggalkan dianggap selesai
     _mulai = _mulai.subtract(const Duration(days: 1));
     notifyListeners();
   }

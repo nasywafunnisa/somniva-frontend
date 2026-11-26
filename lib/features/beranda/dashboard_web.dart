@@ -4,6 +4,7 @@ import '../../core/store_tema.dart';
 import '../../core/app_colors.dart';
 import '../../core/data_contoh.dart';
 import '../../core/format_tanggal.dart';
+import '../../shared/hover_angkat.dart';
 import '../../shared/kartu_somniva.dart';
 import '../../shared/logo_somniva.dart';
 import '../../shared/tombol_somniva.dart';
@@ -231,7 +232,7 @@ class DashboardWeb extends StatelessWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => onPindah(5),
-            child: kartuProgramIsi,
+            child: HoverAngkat(radius: 28, child: kartuProgramIsi),
           ),
         );
 
@@ -331,7 +332,7 @@ class DashboardWeb extends StatelessWidget {
               Row(
                 children: [
                   const Icon(Icons.wb_sunny_outlined,
-                      size: 16, color: AppColors.hijauSedang),
+                      size: 16, color: AppColors.cokelat),
                   const SizedBox(width: 6),
                   Text(
                     FormatTanggal.panjang(sekarang),
@@ -415,12 +416,12 @@ class DashboardWeb extends StatelessWidget {
   Widget _ikonTemuan() => Container(
         width: 56,
         height: 56,
-        decoration: const BoxDecoration(
-          color: AppColors.hijauPastel,
+        decoration: BoxDecoration(
+          color: AppColors.cokelat.withAlpha(55),
           shape: BoxShape.circle,
         ),
         child: const Icon(Icons.lightbulb_outline_rounded,
-            size: 26, color: AppColors.hijauTua),
+            size: 26, color: AppColors.cokelat),
       );
 
   /// Dua batang kecil: skor rata-rata sebelum vs setelah 15:00 (kafein).
@@ -456,7 +457,7 @@ class DashboardWeb extends StatelessWidget {
       children: [
         baris(k.nilai1!, AppColors.hijauSedang),
         const SizedBox(height: 8),
-        baris(k.nilai2!, AppColors.hijauTua),
+        baris(k.nilai2!, AppColors.cokelat),
       ],
     );
   }

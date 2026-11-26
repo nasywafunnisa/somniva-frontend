@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../core/store_tema.dart';
 import '../../core/app_colors.dart';
-import '../../core/data_contoh.dart';
 import '../../core/store_program.dart';
 import '../../shared/kartu_somniva.dart';
+import 'grafik_skor_program.dart';
 import 'grid_hari.dart';
+import 'tahapan_program.dart';
 import 'kartu_tugas.dart';
 
 /// Program 14 Hari untuk WEB (desain: Website UI 08).
@@ -75,7 +76,7 @@ class _ProgramWebState extends State<ProgramWeb> {
           ),
           const SizedBox(height: 14),
           Text(
-            '${store.jumlahSelesai} hari selesai · skor rata-rata naik ${DataContoh.programNaikSkor} poin',
+            '${store.jumlahSelesai} hari selesai · skor rata-rata naik ${GrafikSkorProgram.naik(store.hariAktif)} poin',
             style: const TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w500,
@@ -86,23 +87,30 @@ class _ProgramWebState extends State<ProgramWeb> {
       ),
     );
 
+    final akhir = store.hariAktif >= StoreProgram.total;
+
     final kartuKanan = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KartuTugas(hari: hari),
+        KartuTugas(hari: hari, lencana: true),
         const SizedBox(height: 14),
         SizedBox(
           height: 52,
           child: OutlinedButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                      'Buka Somniva di HP untuk melanjutkan latihan pernapasan.'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
+            onPressed: akhir
+                ? () {
+                    store.mulaiUlang();
+                    setState(() => _pilih = null);
+                  }
+                : () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                            'Buka Somniva di HP untuk melanjutkan latihan pernapasan.'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.hijauGelap,
               side: const BorderSide(color: AppColors.hijauSedang, width: 1.6),
@@ -110,9 +118,10 @@ class _ProgramWebState extends State<ProgramWeb> {
                 borderRadius: BorderRadius.circular(26),
               ),
             ),
-            child: const Text(
-              'Lanjutkan di aplikasi',
-              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+            child: Text(
+              akhir ? 'Mulai ulang program' : 'Lanjutkan di aplikasi',
+              style:
+                  const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
             ),
           ),
         ),
@@ -139,6 +148,13 @@ class _ProgramWebState extends State<ProgramWeb> {
       ],
     );
 
+    final kartuGrafik = KartuSomniva(
+      radius: 28,
+      padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+      child: GrafikSkorProgram(hari: store.hariAktif),
+    );
+    final kartuTahapan = TahapanProgram(store: store);
+
     return LayoutBuilder(
       builder: (context, box) {
         final sempit = box.maxWidth < 900;
@@ -151,7 +167,11 @@ class _ProgramWebState extends State<ProgramWeb> {
               kartuKiri,
               const SizedBox(height: 16),
               kartuKanan,
-            ] else
+              const SizedBox(height: 16),
+              kartuGrafik,
+              const SizedBox(height: 16),
+              kartuTahapan,
+            ] else ...[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -160,6 +180,18 @@ class _ProgramWebState extends State<ProgramWeb> {
                   Expanded(flex: 42, child: kartuKanan),
                 ],
               ),
+              const SizedBox(height: 18),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(flex: 58, child: kartuGrafik),
+                    const SizedBox(width: 18),
+                    Expanded(flex: 42, child: kartuTahapan),
+                  ],
+                ),
+              ),
+            ],
           ],
         );
       },

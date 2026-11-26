@@ -79,7 +79,12 @@ class _GrafikRiwayatWebState extends State<GrafikRiwayatWeb> {
                 ),
               ),
               const SizedBox(height: 14),
-              for (final m in terbaruDulu) _baris(m),
+              for (var i = 0; i < terbaruDulu.length; i++)
+                _baris(
+                  terbaruDulu[i],
+                  // Malam sebelumnya = satu langkah lebih lama di daftar.
+                  i + 1 < terbaruDulu.length ? terbaruDulu[i + 1] : null,
+                ),
             ],
           ),
         ),
@@ -155,12 +160,28 @@ class _GrafikRiwayatWebState extends State<GrafikRiwayatWeb> {
     );
   }
 
-  Widget _baris(MalamRiwayat m) {
+  Widget _baris(MalamRiwayat m, MalamRiwayat? sebelum) {
     const gayaKedua = TextStyle(
       fontSize: 15.5,
       fontWeight: FontWeight.w500,
       color: AppColors.teksSekunder,
     );
+
+    // Selisih durasi tidur dibanding malam sebelumnya (dalam menit).
+    final selisih =
+        sebelum == null ? null : m.durasiMenit - sebelum.durasiMenit;
+    final turun = selisih != null && selisih < 0;
+    final warna = turun ? AppColors.teksSekunder : AppColors.hijauSedang;
+    final String ket;
+    if (selisih == null) {
+      ket = 'Awal periode';
+    } else if (selisih == 0) {
+      ket = 'Sama dengan malam sebelumnya';
+    } else {
+      ket =
+          '${selisih > 0 ? '▲' : '▼'} ${selisih.abs()} menit dari malam sebelumnya';
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: const BoxDecoration(
@@ -170,13 +191,40 @@ class _GrafikRiwayatWebState extends State<GrafikRiwayatWeb> {
         children: [
           Expanded(
             flex: 4,
-            child: Text(
-              FormatTanggal.ringkas(m.tanggal),
-              style: const TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.hijauGelap,
-              ),
+            child: Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration:
+                      BoxDecoration(color: warna, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        FormatTanggal.ringkas(m.tanggal),
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.hijauGelap,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        ket,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: warna,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(flex: 3, child: Text(m.entri.rentangTeks, style: gayaKedua)),

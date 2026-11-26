@@ -6,6 +6,7 @@ import '../../shared/kartu_somniva.dart';
 import '../../shared/tombol_somniva.dart';
 import 'artikel_page.dart';
 import 'bagian_edukasi.dart';
+import 'ilustrasi_artikel.dart';
 
 /// Edukasi Tidur untuk WEB (desain: Website UI 09).
 class EdukasiWeb extends StatefulWidget {
@@ -34,9 +35,25 @@ class _EdukasiWebState extends State<EdukasiWeb> {
       children: [
         _kepala(context),
         const SizedBox(height: 22),
-        ChipKategori(
-          terpilih: _kategori,
-          onPilih: (k) => setState(() => _kategori = k),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: ChipKategori(
+                terpilih: _kategori,
+                onPilih: (k) => setState(() => _kategori = k),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              '${hasil.length} artikel',
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+                color: AppColors.teksSekunder,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 22),
         if (hasil.isEmpty)
@@ -122,40 +139,180 @@ class _EdukasiWebState extends State<EdukasiWeb> {
     );
   }
 
+  /// Teks pengantar artikel unggulan (sesuai desain).
+  static const Map<String, String> _pengantar = {
+    'jam-konsisten':
+        'Tubuhmu punya jam biologis yang bekerja paling baik bila tidur dan bangun di waktu yang sama setiap hari.',
+  };
+
   Widget _grid(List<ArtikelTidur> daftar) {
     return LayoutBuilder(
       builder: (context, box) {
-        const jarak = 20.0;
-        final kolom = box.maxWidth >= 900 ? 3 : (box.maxWidth >= 560 ? 2 : 1);
-        final lebar = (box.maxWidth - jarak * (kolom - 1)) / kolom;
-        return Wrap(
-          spacing: jarak,
-          runSpacing: jarak,
+        const jarak = 22.0;
+        final lebar = box.maxWidth;
+        final kolom = lebar >= 900 ? 3 : (lebar >= 560 ? 2 : 1);
+
+        final baris = <Widget>[];
+        var sisa = daftar;
+
+        // Baris pertama: artikel unggulan (lebar) + satu kartu biasa.
+        if (kolom == 3) {
+          final unggulan = _kartuUnggulan(daftar.first, false);
+          if (daftar.length > 1) {
+            baris.add(IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 2, child: unggulan),
+                  const SizedBox(width: jarak),
+                  Expanded(child: _kartuArtikel(daftar[1], 160)),
+                ],
+              ),
+            ));
+            sisa = daftar.sublist(2);
+          } else {
+            baris.add(unggulan);
+            sisa = const [];
+          }
+        } else {
+          baris.add(_kartuUnggulan(daftar.first, true));
+          sisa = daftar.sublist(1);
+        }
+
+        // Baris berikutnya: kartu biasa, sebanyak [kolom] per baris.
+        for (var i = 0; i < sisa.length; i += kolom) {
+          final potong = sisa.skip(i).take(kolom).toList();
+          baris.add(IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var k = 0; k < kolom; k++) ...[
+                  if (k > 0) const SizedBox(width: jarak),
+                  Expanded(
+                    child: k < potong.length
+                        ? _kartuArtikel(potong[k], 160)
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          ));
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final a in daftar)
-              SizedBox(width: lebar, child: _kartuArtikel(a)),
+            for (var i = 0; i < baris.length; i++) ...[
+              if (i > 0) const SizedBox(height: jarak),
+              baris[i],
+            ],
           ],
         );
       },
     );
   }
 
-  Widget _kartuArtikel(ArtikelTidur a) {
+  Widget _kartuUnggulan(ArtikelTidur a, bool susun) {
+    final gambar = IlustrasiArtikel(
+      artikel: a,
+      tinggi: susun ? 190 : 235,
+    );
+    final teks = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          a.judul,
+          style: const TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w700,
+            height: 1.2,
+            color: AppColors.hijauGelap,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          _pengantar[a.id] ?? a.ringkas,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            height: 1.45,
+            color: AppColors.teksSekunder,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          a.meta,
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+            color: AppColors.teksSekunder,
+          ),
+        ),
+        const SizedBox(height: 14),
+        const Text(
+          'Baca artikel →',
+          style: TextStyle(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w700,
+            color: AppColors.hijauGelap,
+          ),
+        ),
+      ],
+    );
+
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: () => _buka(a),
-        child: KartuSomniva(
-          radius: 30,
-          padding: const EdgeInsets.all(16),
+        child: _KartuHover(
+          child: susun
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    gambar,
+                    const SizedBox(height: 18),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                      child: teks,
+                    ),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(flex: 10, child: gambar),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      flex: 9,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 12),
+                        child: teks,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _kartuArtikel(ArtikelTidur a, double tinggiGambar) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => _buka(a),
+        child: _KartuHover(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GambarArtikel(
-                  nada: a.nada, tinggi: 150, radius: 22, ukuranIkon: 40),
+              IlustrasiArtikel(
+                artikel: a,
+                tinggi: tinggiGambar,
+              ),
               const SizedBox(height: 16),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   a.judul,
                   style: const TextStyle(
@@ -168,7 +325,7 @@ class _EdukasiWebState extends State<EdukasiWeb> {
               ),
               const SizedBox(height: 8),
               Padding(
-                padding: const EdgeInsets.fromLTRB(2, 0, 2, 4),
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
                 child: Text(
                   a.meta,
                   style: const TextStyle(
@@ -239,6 +396,50 @@ class _EdukasiWebState extends State<EdukasiWeb> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kartu artikel dengan efek hover: naik sedikit, bayangan dan garis tepi
+/// menguat. Hanya memakai warna palet supaya aman di mode gelap.
+class _KartuHover extends StatefulWidget {
+  final Widget child;
+  const _KartuHover({required this.child});
+
+  @override
+  State<_KartuHover> createState() => _KartuHoverState();
+}
+
+class _KartuHoverState extends State<_KartuHover> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        transform: Matrix4.translationValues(0, _hover ? -5 : 0, 0),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: _hover ? AppColors.titikMati : const Color(0xFFEFEADC),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Color(_hover ? 0x332F3A2B : 0x142F3A2B),
+              blurRadius: _hover ? 32 : 22,
+              offset: Offset(0, _hover ? 16 : 8),
+            ),
+          ],
+        ),
+        child: widget.child,
       ),
     );
   }

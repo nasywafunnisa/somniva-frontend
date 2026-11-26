@@ -6,7 +6,10 @@ import '../../shared/kartu_somniva.dart';
 /// Kartu "Hari N · Judul" berisi tiga tugas dengan kotak centang.
 class KartuTugas extends StatelessWidget {
   final int hari;
-  const KartuTugas({super.key, required this.hari});
+
+  /// Tampilkan lencana "n/3 tugas" di kanan judul (dipakai web).
+  final bool lencana;
+  const KartuTugas({super.key, required this.hari, this.lencana = false});
 
   @override
   Widget build(BuildContext context) {
@@ -21,13 +24,39 @@ class KartuTugas extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Hari $hari · ${r.judul}',
-            style: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-              color: AppColors.hijauGelap,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  'Hari $hari · ${r.judul}',
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.hijauGelap,
+                  ),
+                ),
+              ),
+              if (lencana) ...[
+                const SizedBox(width: 10),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.hijauPastel,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    '${[0, 1, 2].where((i) => store.dicentang(hari, i)).length}/3 tugas',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.hijauGelap,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 14),
           for (var i = 0; i < r.tugas.length; i++) ...[
