@@ -332,7 +332,7 @@ class DashboardWeb extends StatelessWidget {
               Row(
                 children: [
                   const Icon(Icons.wb_sunny_outlined,
-                      size: 16, color: AppColors.cokelat),
+                      size: 16, color: AppColors.hijauSedang),
                   const SizedBox(width: 6),
                   Text(
                     FormatTanggal.panjang(sekarang),
@@ -417,11 +417,11 @@ class DashboardWeb extends StatelessWidget {
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: AppColors.cokelat.withAlpha(55),
+          color: AppColors.hijauPastel,
           shape: BoxShape.circle,
         ),
         child: const Icon(Icons.lightbulb_outline_rounded,
-            size: 26, color: AppColors.cokelat),
+            size: 26, color: AppColors.hijauTua),
       );
 
   /// Dua batang kecil: skor rata-rata sebelum vs setelah 15:00 (kafein).
@@ -457,7 +457,7 @@ class DashboardWeb extends StatelessWidget {
       children: [
         baris(k.nilai1!, AppColors.hijauSedang),
         const SizedBox(height: 8),
-        baris(k.nilai2!, AppColors.cokelat),
+        baris(k.nilai2!, AppColors.hijauTua),
       ],
     );
   }

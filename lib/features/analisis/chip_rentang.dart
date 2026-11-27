@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../shared/chip_hover.dart';
 
 /// Pilihan rentang waktu: 7 hari, 30 hari, 90 hari.
 class ChipRentang extends StatelessWidget {
@@ -27,25 +28,19 @@ class ChipRentang extends StatelessWidget {
 
   Widget _satu(int hari) {
     final aktif = hari == nilai;
-    return Material(
-      color: aktif ? AppColors.hijauTua : AppColors.krim,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: () => onPilih(hari),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: kecil ? 18 : 22,
-            vertical: kecil ? 11 : 13,
-          ),
-          child: Text(
-            '$hari hari',
-            style: TextStyle(
-              fontSize: kecil ? 14.5 : 15.5,
-              fontWeight: FontWeight.w600,
-              color: aktif ? Colors.white : AppColors.hijauGelap,
-            ),
-          ),
+    return ChipHover(
+      aktif: aktif,
+      onTap: () => onPilih(hari),
+      padding: EdgeInsets.symmetric(
+        horizontal: kecil ? 18 : 22,
+        vertical: kecil ? 11 : 13,
+      ),
+      child: Text(
+        '$hari hari',
+        style: TextStyle(
+          fontSize: kecil ? 14.5 : 15.5,
+          fontWeight: FontWeight.w600,
+          color: aktif ? Colors.white : AppColors.hijauGelap,
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/artikel_tidur.dart';
+import '../../shared/chip_hover.dart';
 
 const Color _garis = Color(0xFFEFEADC);
 
@@ -128,22 +129,16 @@ class ChipKategori extends StatelessWidget {
 
   Widget _satu(String nama) {
     final aktif = nama == terpilih;
-    return Material(
-      color: aktif ? AppColors.hijauTua : AppColors.krim,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: () => onPilih(nama),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
-          child: Text(
-            nama,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: aktif ? Colors.white : AppColors.hijauGelap,
-            ),
-          ),
+    return ChipHover(
+      aktif: aktif,
+      onTap: () => onPilih(nama),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+      child: Text(
+        nama,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: aktif ? Colors.white : AppColors.hijauGelap,
         ),
       ),
     );

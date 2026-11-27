@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../core/store_tema.dart';
 import '../../core/app_colors.dart';
@@ -129,36 +130,143 @@ class _EksporWebState extends State<EksporWeb> {
             nilai: _rentang,
             onPilih: (r) => setState(() => _rentang = r),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Isi laporan',
+                  style: TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.hijauGelap,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () =>
+                    setState(() => _isi = _isi.semua(!_isi.semuaDipilih)),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.hijauTua,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                ),
+                child: Text(
+                  _isi.semuaDipilih ? 'Kosongkan' : 'Pilih semua',
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
           DaftarIsiLaporan(
             isi: _isi,
-            ukuran: 30,
+            ukuran: 26,
             onUbah: (v) => setState(() => _isi = v),
           ),
           const SizedBox(height: 18),
-          _sibuk
-              ? const SizedBox(
-                  height: 54,
-                  child: Center(
-                    child: CircularProgressIndicator(color: AppColors.hijauTua),
-                  ),
-                )
-              : TombolUtama(
-                  teks: 'Unduh PDF',
-                  onTap: () => _jalankan(AksiEkspor.unduh),
+          const Divider(height: 1, color: _garis),
+          const SizedBox(height: 18),
+          // Tiga aksi berdekatan: Unduh PDF + Pratinjau sebaris.
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: _sibuk
+                    ? const SizedBox(
+                        height: 54,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                              color: AppColors.hijauTua),
+                        ),
+                      )
+                    : TombolUtama(
+                        teks: 'Unduh PDF',
+                        onTap: () => _jalankan(AksiEkspor.unduh),
+                      ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: TombolGaris(
+                  teks: 'Pratinjau',
+                  onTap: () => _jalankan(AksiEkspor.pratinjau),
                 ),
-          const SizedBox(height: 12),
-          TombolGaris(
-            teks: 'Bagikan',
-            onTap: () => _jalankan(AksiEkspor.bagikan),
+              ),
+            ],
+          ),
+          // Di web "Bagikan" sama dengan unduh, jadi hanya muncul di aplikasi.
+          if (!kIsWeb) ...[
+            const SizedBox(height: 12),
+            TombolGaris(
+              teks: 'Bagikan',
+              onTap: () => _jalankan(AksiEkspor.bagikan),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _kartuPratinjau(LaporanTidur l) {
+    final bagian = _isi.bagian;
+    return KartuSomniva(
+      radius: 30,
+      padding: const EdgeInsets.fromLTRB(32, 28, 32, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Laporan Tidur',
+            style: TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.w700,
+              color: AppColors.hijauGelap,
+            ),
+          ),
+          Text(
+            'Somniva · ${l.periode()} · ${l.malam.length} malam',
+            style: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w500,
+              color: AppColors.teksSekunder,
+            ),
+          ),
+          const SizedBox(height: 22),
+          const Divider(height: 1, color: _garis),
+          const SizedBox(height: 22),
+          if (_isi.ringkasan) ...[
+            BarisAngkaLaporan(laporan: l),
+            const SizedBox(height: 22),
+            const Divider(height: 1, color: _garis),
+            const SizedBox(height: 22),
+          ],
+          Text(
+            _isi.kosong
+                ? 'Belum ada bagian yang dipilih.'
+                : 'Isi PDF (${_isi.daftarNama.length} dari ${bagian.length} bagian)',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.hijauGelap,
+            ),
           ),
           const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final e in bagian.entries) _chipBagian(e.key, e.value),
+            ],
+          ),
+          const SizedBox(height: 22),
           const Text(
-            'Di web, "Bagikan" ikut mengunduh file PDF-nya. Menu bagikan bawaan muncul di HP.',
+            'Ringkasan edukatif dari catatanmu, bukan diagnosis atau hasil pemeriksaan medis.',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w500,
-              height: 1.4,
+              height: 1.45,
               color: AppColors.teksSekunder,
             ),
           ),
@@ -167,86 +275,29 @@ class _EksporWebState extends State<EksporWeb> {
     );
   }
 
-  Widget _kartuPratinjau(LaporanTidur l) {
-    final nama = _isi.daftarNama;
-    return KartuSomniva(
-      radius: 30,
-      padding: const EdgeInsets.fromLTRB(32, 28, 32, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  /// Penanda bagian PDF: terisi hijau pastel kalau ikut, pucat kalau tidak.
+  Widget _chipBagian(String nama, bool ikut) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+      decoration: BoxDecoration(
+        color: ikut ? AppColors.hijauPastel : AppColors.krim,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Laporan Tidur',
-                      style: TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.hijauGelap,
-                      ),
-                    ),
-                    Text(
-                      'Somniva · ${l.periode()}',
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.teksSekunder,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Material(
-                color: AppColors.krim,
-                borderRadius: BorderRadius.circular(999),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: () => _jalankan(AksiEkspor.pratinjau),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                    child: Text(
-                      'Pratinjau',
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.hijauGelap,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          Icon(
+            ikut ? Icons.check_rounded : Icons.remove_rounded,
+            size: 16,
+            color: ikut ? AppColors.hijauTua : AppColors.teksSekunder,
           ),
-          const SizedBox(height: 22),
-          const Divider(height: 1, color: _garis),
-          const SizedBox(height: 22),
-          BarisAngkaLaporan(laporan: l),
-          const SizedBox(height: 22),
-          const Divider(height: 1, color: _garis),
-          const SizedBox(height: 22),
-          const Text(
-            'Ringkasan edukatif dari catatanmu, bukan diagnosis atau hasil pemeriksaan medis.',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              height: 1.45,
-              color: AppColors.teksSekunder,
-            ),
-          ),
-          const SizedBox(height: 22),
+          const SizedBox(width: 6),
           Text(
-            nama.isEmpty
-                ? 'Belum ada bagian yang dipilih.'
-                : 'Isi PDF: ${nama.join(', ')}.',
-            style: const TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w500,
-              height: 1.45,
-              color: AppColors.hijauTua,
+            nama,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: ikut ? AppColors.hijauGelap : AppColors.teksSekunder,
             ),
           ),
         ],

@@ -11,7 +11,7 @@ class KartuKorelasi extends StatelessWidget {
   /// true = ukuran lebih rapat (dipakai berjajar tiga di web).
   final bool rapat;
 
-  /// Warna batang kedua. Bawaan tetap cokelat seperti sebelumnya.
+  /// Warna batang kedua (hijau tua, jelas di mode terang dan gelap).
   final Color warna2;
 
   const KartuKorelasi({
@@ -19,7 +19,7 @@ class KartuKorelasi extends StatelessWidget {
     required this.judul,
     required this.hasil,
     this.rapat = false,
-    this.warna2 = AppColors.cokelat,
+    this.warna2 = AppColors.hijauTua,
   });
 
   @override

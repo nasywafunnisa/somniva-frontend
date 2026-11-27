@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/rekomendasi.dart';
+import '../../shared/chip_hover.dart';
 
 /// Tiga pilihan jam tidur: 22:15 | 22:30 | 22:45.
 class PilihJamTidur extends StatelessWidget {
@@ -28,25 +29,19 @@ class PilihJamTidur extends StatelessWidget {
 
   Widget _satu(int i, int menit) {
     final aktif = i == terpilih;
-    return Material(
-      color: aktif ? AppColors.hijauTua : AppColors.krim,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: () => onPilih(i),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: kecil ? 24 : 26,
-            vertical: kecil ? 16 : 15,
-          ),
-          child: Text(
-            Rekomendasi.jam(menit),
-            style: TextStyle(
-              fontSize: kecil ? 17 : 16,
-              fontWeight: FontWeight.w500,
-              color: aktif ? Colors.white : AppColors.hijauGelap,
-            ),
-          ),
+    return ChipHover(
+      aktif: aktif,
+      onTap: () => onPilih(i),
+      padding: EdgeInsets.symmetric(
+        horizontal: kecil ? 24 : 26,
+        vertical: kecil ? 16 : 15,
+      ),
+      child: Text(
+        Rekomendasi.jam(menit),
+        style: TextStyle(
+          fontSize: kecil ? 17 : 16,
+          fontWeight: FontWeight.w500,
+          color: aktif ? Colors.white : AppColors.hijauGelap,
         ),
       ),
     );

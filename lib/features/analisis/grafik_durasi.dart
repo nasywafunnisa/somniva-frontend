@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 
 /// Grafik batang durasi tidur 7 hari dengan garis target.
-/// Batang hijau = mencapai target, cokelat = di bawah target.
+/// Batang hijau sedang = mencapai target, abu-hijau pucat = di bawah target.
 class GrafikDurasi extends StatelessWidget {
   final List<int> menit;
   final List<String> label;
@@ -94,7 +94,7 @@ class _DurasiPainter extends CustomPainter {
       final capai = menit[i] >= targetJam * 60;
       canvas.drawRRect(
         rect,
-        Paint()..color = capai ? AppColors.hijauSedang : AppColors.cokelat,
+        Paint()..color = capai ? AppColors.hijauSedang : AppColors.titikMati,
       );
       if (tampilNilai) {
         _teks(canvas, jam.toStringAsFixed(1), Offset(cx, y - 12),

@@ -496,6 +496,10 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
     ),
     pw.SizedBox(height: 14),
 
+  ];
+
+  if (isi.ringkasan) {
+    widgets.addAll([
     // ---- Ringkasan ----
     pw.Container(
       width: double.infinity,
@@ -559,10 +563,13 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
       ],
     ),
 
-    // ---- Tren ----
-    _judulBagian('Tren Sleep Score'),
-    _grafikTren(l),
-  ];
+    ]);
+  }
+
+  if (isi.tren) {
+    widgets.add(_judulBagian('Tren Sleep Score'));
+    widgets.add(_grafikTren(l));
+  }
 
   if (isi.faktor) {
     widgets.add(_judulBagian('Sleep Score & faktor'));
@@ -663,7 +670,7 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
 
   // ---- Rekomendasi ----
   final rek = _rekomendasi(l);
-  if (rek.isNotEmpty) {
+  if (isi.rekomendasi && rek.isNotEmpty) {
     widgets.add(_judulBagian('Rekomendasi'));
     for (var i = 0; i < rek.length; i++) {
       widgets.add(pw.Padding(

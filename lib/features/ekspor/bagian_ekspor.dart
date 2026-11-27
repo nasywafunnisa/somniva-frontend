@@ -3,6 +3,7 @@ import 'package:printing/printing.dart';
 import '../../core/app_colors.dart';
 import '../../core/buat_pdf.dart';
 import '../../core/laporan_tidur.dart';
+import '../../shared/chip_hover.dart';
 
 /// Pilihan rentang: 7 hari | 30 hari | Bulan ini.
 class ChipRentangLaporan extends StatelessWidget {
@@ -22,22 +23,16 @@ class ChipRentangLaporan extends StatelessWidget {
 
   Widget _satu(RentangLaporan r) {
     final aktif = r == nilai;
-    return Material(
-      color: aktif ? AppColors.hijauTua : AppColors.krim,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: () => onPilih(r),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-          child: Text(
-            r.label,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: aktif ? Colors.white : AppColors.hijauGelap,
-            ),
-          ),
+    return ChipHover(
+      aktif: aktif,
+      onTap: () => onPilih(r),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+      child: Text(
+        r.label,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: aktif ? Colors.white : AppColors.hijauGelap,
         ),
       ),
     );
@@ -64,8 +59,12 @@ class BarisCentang extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => onUbah(!nilai),
+      // Hover (web): latar hijau muda lembut. Semua warna dari palet.
+      hoverColor: AppColors.hijauMuda,
+      highlightColor: AppColors.hijauMuda,
+      splashColor: AppColors.hijauPastel,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
         child: Row(
           children: [
             AnimatedContainer(
@@ -103,7 +102,7 @@ class BarisCentang extends StatelessWidget {
   }
 }
 
-/// Empat kotak centang isi laporan.
+/// Kotak centang isi laporan: satu baris per bagian di file PDF.
 class DaftarIsiLaporan extends StatelessWidget {
   final IsiLaporan isi;
   final ValueChanged<IsiLaporan> onUbah;
@@ -121,6 +120,18 @@ class DaftarIsiLaporan extends StatelessWidget {
     return Column(
       children: [
         BarisCentang(
+          teks: 'Ringkasan & angka utama',
+          nilai: isi.ringkasan,
+          ukuran: ukuran,
+          onUbah: (v) => onUbah(isi.ubah(ringkasan: v)),
+        ),
+        BarisCentang(
+          teks: 'Tren Sleep Score',
+          nilai: isi.tren,
+          ukuran: ukuran,
+          onUbah: (v) => onUbah(isi.ubah(tren: v)),
+        ),
+        BarisCentang(
           teks: 'Sleep Score & faktor',
           nilai: isi.faktor,
           ukuran: ukuran,
@@ -133,10 +144,16 @@ class DaftarIsiLaporan extends StatelessWidget {
           onUbah: (v) => onUbah(isi.ubah(debt: v)),
         ),
         BarisCentang(
-          teks: 'Pola & korelasi',
+          teks: 'Insight dari catatanmu',
           nilai: isi.pola,
           ukuran: ukuran,
           onUbah: (v) => onUbah(isi.ubah(pola: v)),
+        ),
+        BarisCentang(
+          teks: 'Rekomendasi',
+          nilai: isi.rekomendasi,
+          ukuran: ukuran,
+          onUbah: (v) => onUbah(isi.ubah(rekomendasi: v)),
         ),
         BarisCentang(
           teks: 'Riwayat per malam',

@@ -3,6 +3,7 @@ import '../../core/app_colors.dart';
 import '../../core/entri_tidur.dart';
 import '../../core/format_tanggal.dart';
 import '../../core/store_tidur.dart';
+import '../../shared/chip_hover.dart';
 import '../../shared/kartu_somniva.dart';
 import '../../shared/tombol_somniva.dart';
 import '../../shared/util.dart';
@@ -22,6 +23,15 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
   late EntriTidur _e;
 
   static const List<String> _suasana = ['Cemas', 'Biasa', 'Tenang', 'Semangat'];
+
+  /// Keterangan tiap angka tingkat stres (1 sampai 5).
+  static const List<String> _ketStres = [
+    'Sangat rendah',
+    'Rendah',
+    'Sedang',
+    'Tinggi',
+    'Sangat tinggi',
+  ];
 
   @override
   void initState() {
@@ -128,6 +138,16 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
       },
     );
     if (hasil != null) setState(() => _e = _e.salin(gadgetMenit: hasil));
+  }
+
+  /// Slider stres: lingkaran sentuh dikecilkan supaya angka 1 sampai 5
+  /// di bawahnya pas sejajar dengan titik geser.
+  static const double _inset = 14;
+
+  SliderThemeData _temaStres(BuildContext context) {
+    return _temaSlider(context).copyWith(
+      overlayShape: const RoundSliderOverlayShape(overlayRadius: _inset),
+    );
   }
 
   SliderThemeData _temaSlider(BuildContext context) {
@@ -293,23 +313,17 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
             runSpacing: 10,
             children: _suasana.map((s) {
               final aktif = s == _e.suasana;
-              return GestureDetector(
+              return ChipHover(
+                aktif: aktif,
                 onTap: () => setState(() => _e = _e.salin(suasana: s)),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: aktif ? AppColors.hijauTua : AppColors.krim,
-                    borderRadius: BorderRadius.circular(26),
-                  ),
-                  child: Text(
-                    s,
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
-                      color: aktif ? Colors.white : AppColors.hijauGelap,
-                    ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                child: Text(
+                  s,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    color: aktif ? Colors.white : AppColors.hijauGelap,
                   ),
                 ),
               );
@@ -328,7 +342,7 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
                 ),
               ),
               Text(
-                '${_e.stres} dari 5',
+                '${_e.stres} dari 5 · ${_ketStres[_e.stres - 1]}',
                 style: const TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w500,
@@ -338,7 +352,7 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
             ],
           ),
           SliderTheme(
-            data: _temaSlider(context),
+            data: _temaStres(context),
             child: Slider(
               value: _e.stres.toDouble(),
               min: 1,
@@ -346,6 +360,60 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
               divisions: 4,
               onChanged: (v) => setState(() => _e = _e.salin(stres: v.round())),
             ),
+          ),
+          // Angka 1 sampai 5 tepat di bawah titik geser; angka terpilih ditebalkan.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _inset - 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (var n = 1; n <= 5; n++)
+                  GestureDetector(
+                    onTap: () => setState(() => _e = _e.salin(stres: n)),
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: SizedBox(
+                        width: 24,
+                        child: Text(
+                          '$n',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: n == _e.stres
+                                ? FontWeight.w800
+                                : FontWeight.w500,
+                            color: n == _e.stres
+                                ? AppColors.hijauGelap
+                                : AppColors.teksSekunder,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Sangat rendah',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.teksSekunder,
+                ),
+              ),
+              Text(
+                'Sangat tinggi',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.teksSekunder,
+                ),
+              ),
+            ],
           ),
         ],
       ),

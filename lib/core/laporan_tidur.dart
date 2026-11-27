@@ -33,36 +33,77 @@ extension RentangLaporanTeks on RentangLaporan {
 }
 
 /// Bagian mana saja yang ikut masuk ke PDF (kotak centang "Isi laporan").
+/// Urutan dan namanya mengikuti bagian di file PDF.
+/// (Kepala laporan dan catatan di bagian akhir selalu ikut.)
 class IsiLaporan {
+  final bool ringkasan; // Ringkasan + tiga kartu angka
+  final bool tren; // Grafik Tren Sleep Score
   final bool faktor;
   final bool debt;
-  final bool pola;
+  final bool pola; // "Insight dari catatanmu"
+  final bool rekomendasi;
   final bool riwayat;
 
   const IsiLaporan({
+    this.ringkasan = true,
+    this.tren = true,
     this.faktor = true,
     this.debt = true,
     this.pola = true,
+    this.rekomendasi = true,
     this.riwayat = true,
   });
 
-  IsiLaporan ubah({bool? faktor, bool? debt, bool? pola, bool? riwayat}) {
+  IsiLaporan ubah({
+    bool? ringkasan,
+    bool? tren,
+    bool? faktor,
+    bool? debt,
+    bool? pola,
+    bool? rekomendasi,
+    bool? riwayat,
+  }) {
     return IsiLaporan(
+      ringkasan: ringkasan ?? this.ringkasan,
+      tren: tren ?? this.tren,
       faktor: faktor ?? this.faktor,
       debt: debt ?? this.debt,
       pola: pola ?? this.pola,
+      rekomendasi: rekomendasi ?? this.rekomendasi,
       riwayat: riwayat ?? this.riwayat,
     );
   }
 
-  bool get kosong => !faktor && !debt && !pola && !riwayat;
+  /// Pilih semua / kosongkan semua bagian.
+  IsiLaporan semua(bool nilai) => IsiLaporan(
+        ringkasan: nilai,
+        tren: nilai,
+        faktor: nilai,
+        debt: nilai,
+        pola: nilai,
+        rekomendasi: nilai,
+        riwayat: nilai,
+      );
+
+  bool get kosong => daftarNama.isEmpty;
+
+  bool get semuaDipilih => daftarNama.length == bagian.length;
+
+  /// Semua bagian (berurutan seperti di PDF) beserta status dipilih.
+  Map<String, bool> get bagian => {
+        'Ringkasan & angka utama': ringkasan,
+        'Tren Sleep Score': tren,
+        'Sleep Score & faktor': faktor,
+        'Sleep Debt': debt,
+        'Insight dari catatanmu': pola,
+        'Rekomendasi': rekomendasi,
+        'Riwayat per malam': riwayat,
+      };
 
   /// Nama bagian yang dipilih, untuk teks ringkasan.
   List<String> get daftarNama => [
-        if (faktor) 'Sleep Score & faktor',
-        if (debt) 'Sleep Debt',
-        if (pola) 'Pola & korelasi',
-        if (riwayat) 'Riwayat per malam',
+        for (final e in bagian.entries)
+          if (e.value) e.key,
       ];
 }
 
