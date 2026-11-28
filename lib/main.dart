@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'core/app_theme.dart';
 import 'core/filter_gelap.dart';
 import 'core/store_tema.dart';
+import 'features/auth/gerbang_awal.dart';
 import 'features/auth/login_page.dart';
 import 'features/splash/splash_page.dart';
 
@@ -60,7 +61,11 @@ class _SomnivaAppState extends State<SomnivaApp> {
               child: child ?? const SizedBox.shrink(),
             );
           },
-          home: tampilWeb ? const LoginPage() : const SplashPage(),
+          // Cek dulu apakah masih ada sesi login (supaya refresh tidak
+          // melempar pengguna ke halaman Login).
+          home: GerbangAwal(
+            tujuanBaru: tampilWeb ? const LoginPage() : const SplashPage(),
+          ),
         );
       },
     );

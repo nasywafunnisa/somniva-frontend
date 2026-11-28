@@ -172,6 +172,44 @@ class ServisAuth {
   }
 
   // ---------------------------------------------------------------------
+  // Pulihkan sesi (dipakai saat aplikasi dibuka / halaman di-refresh)
+  // ---------------------------------------------------------------------
+
+  /// true = masih ada sesi yang sah, data profil sudah diisi ulang.
+  /// Token ditolak server (401) = token dihapus. Server tidak terjangkau =
+  /// token dibiarkan, tapi pengguna diminta masuk lagi.
+  Future<bool> pulihkanSesi() async {
+    final t = await _ambilToken();
+    if (t == null) return false;
+    try {
+      final r = await http.get(
+        Uri.parse('$alamat/me'),
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $t',
+        },
+      ).timeout(const Duration(seconds: 8));
+      if (r.statusCode == 200) {
+        final d = _json(r);
+        final p = d['pengguna'] is Map ? d['pengguna'] : d;
+        if (p is Map) {
+          StoreProfil.instance.simpanProfil(
+            nama: p['nama']?.toString(),
+            email: p['email']?.toString(),
+            targetJam: _angka(p['target_tidur_jam']),
+            bangunMenit: _menit(p['jam_bangun']),
+          );
+        }
+        return true;
+      }
+      if (r.statusCode == 401) await _simpanToken(null);
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ---------------------------------------------------------------------
   // Daftar, masuk, keluar
   // ---------------------------------------------------------------------
 
