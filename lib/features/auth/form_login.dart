@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/store_profil.dart';
 import '../../core/app_colors.dart';
 import '../../core/servis_auth.dart';
 import '../../core/validator.dart';
@@ -37,6 +36,7 @@ class _FormLoginState extends State<FormLogin> {
   final _sandi = TextEditingController();
   bool _lihatSandi = false;
   bool _ingat = true;
+  bool _sibuk = false;
 
   @override
   void dispose() {
@@ -45,15 +45,18 @@ class _FormLoginState extends State<FormLogin> {
     super.dispose();
   }
 
-  void _masuk() {
-    if (!_kunci.currentState!.validate()) return;
-    if (!ServisAuth.instance.sandiCocok(_email.text, _sandi.text)) {
-      _segera('Email atau kata sandi belum cocok.');
+  Future<void> _masuk() async {
+    if (_sibuk || !_kunci.currentState!.validate()) return;
+    setState(() => _sibuk = true);
+    try {
+      await ServisAuth.instance.masuk(_email.text.trim(), _sandi.text);
+    } on GalatAuth catch (e) {
+      if (!mounted) return;
+      setState(() => _sibuk = false);
+      _segera(e.pesan);
       return;
     }
-    StoreProfil.instance.simpanProfil(email: _email.text.trim());
-    // Sementara belum ada server: login dianggap berhasil.
-    // Nanti diganti dengan pengecekan ke PHP + MySQL.
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const BerandaPage()),
       (route) => false,
@@ -173,7 +176,22 @@ class _FormLoginState extends State<FormLogin> {
             ],
           ),
           const SizedBox(height: 16),
-          TombolUtama(teks: 'Masuk', onTap: _masuk),
+          if (_sibuk)
+            const SizedBox(
+              height: 54,
+              child: Center(
+                child: SizedBox(
+                  width: 26,
+                  height: 26,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: AppColors.hijauTua,
+                  ),
+                ),
+              ),
+            )
+          else
+            TombolUtama(teks: 'Masuk', onTap: _masuk),
           widget.penutup,
         ],
       ),

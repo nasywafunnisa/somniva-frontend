@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../core/store_profil.dart';
 import '../../core/app_colors.dart';
+import '../../core/servis_auth.dart';
 import '../../core/validator.dart';
 import '../../shared/kolom_teks_somniva.dart';
 import '../../shared/tombol_somniva.dart';
@@ -30,6 +30,7 @@ class _FormRegisterState extends State<FormRegister> {
   int _targetJam = 8;
   bool _setuju = true;
   bool _setujuError = false;
+  bool _sibuk = false;
 
   @override
   void dispose() {
@@ -39,20 +40,31 @@ class _FormRegisterState extends State<FormRegister> {
     super.dispose();
   }
 
-  void _daftar() {
+  Future<void> _daftar() async {
+    if (_sibuk) return;
     final formOk = _kunci.currentState!.validate();
     if (!_setuju) {
       setState(() => _setujuError = true);
     }
     if (!formOk || !_setuju) return;
 
-    StoreProfil.instance.simpanProfil(
-      nama: _nama.text.trim(),
-      email: _email.text.trim(),
-      targetJam: _targetJam,
-    );
-    // Sementara belum ada server: pendaftaran dianggap berhasil.
-    // Nama dan target tidur nanti disimpan ke database.
+    setState(() => _sibuk = true);
+    try {
+      await ServisAuth.instance.daftar(
+        nama: _nama.text.trim(),
+        email: _email.text.trim(),
+        sandi: _sandi.text,
+        targetJam: _targetJam,
+      );
+    } on GalatAuth catch (e) {
+      if (!mounted) return;
+      setState(() => _sibuk = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.pesan), behavior: SnackBarBehavior.floating),
+      );
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const BerandaPage()),
       (route) => false,
@@ -245,7 +257,21 @@ class _FormRegisterState extends State<FormRegister> {
       _persetujuan(),
     ];
 
-    final tombol = TombolUtama(teks: 'Daftar', onTap: _daftar);
+    final Widget tombol = _sibuk
+        ? const SizedBox(
+            height: 54,
+            child: Center(
+              child: SizedBox(
+                width: 26,
+                height: 26,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: AppColors.hijauTua,
+                ),
+              ),
+            ),
+          )
+        : TombolUtama(teks: 'Daftar', onTap: _daftar);
 
     if (hp) {
       // HP: isian bisa digulir, tombol Daftar menempel di bawah.

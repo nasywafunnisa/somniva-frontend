@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/servis_auth.dart';
 import '../../core/store_profil.dart';
 import '../../core/store_program.dart';
 import '../../core/entri_tidur.dart';
@@ -21,8 +22,10 @@ class ProfilTab extends StatelessWidget {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => halaman));
   }
 
-  void _keluar(BuildContext context) {
-    Navigator.of(context).pushAndRemoveUntil(
+  Future<void> _keluar(BuildContext context) async {
+    final nav = Navigator.of(context);
+    await ServisAuth.instance.keluar();
+    nav.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginPage()),
       (route) => false,
     );

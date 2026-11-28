@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/servis_auth.dart';
 import '../../core/data_contoh.dart';
 import '../../shared/halaman_segera.dart';
 import '../../shared/logo_somniva.dart';
@@ -72,7 +73,9 @@ class _ShellWebState extends State<ShellWeb> {
     _MenuWeb('Profil & Privasi', Icons.shield_outlined),
   ];
 
-  void _keluar() {
+  Future<void> _keluar() async {
+    await ServisAuth.instance.keluar();
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginPage()),
       (route) => false,
@@ -249,16 +252,12 @@ class _ShellWebState extends State<ShellWeb> {
     final m = _menu[i];
 
     final isi = Material(
-      color: aktif ? AppColors.hijauPastel : AppColors.hijauPastel.withAlpha(0),
+      color: aktif ? AppColors.hijauPastel : Colors.transparent,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        hoverColor:
-            aktif ? AppColors.hijauPastel.withAlpha(0) : AppColors.hijauMuda,
-        splashColor: AppColors.hijauPastel.withAlpha(120),
-        highlightColor: AppColors.hijauPastel.withAlpha(0),
-        focusColor: AppColors.hijauPastel.withAlpha(0),
+        hoverColor: aktif ? Colors.transparent : AppColors.hijauMuda,
         onTap: () => setState(() => _terpilih = i),
         child: SizedBox(
           height: 48,
@@ -281,43 +280,39 @@ class _ShellWebState extends State<ShellWeb> {
                   ),
                 ),
               ),
-              Positioned.fill(
-                child: Padding(
-                  // Ikon selalu di posisi yang sama (tengah saat ramping).
-                  padding: const EdgeInsets.only(left: 19),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(
-                        m.ikon,
-                        size: 21,
-                        color: aktif
-                            ? AppColors.hijauGelap
-                            : AppColors.teksSekunder,
-                      ),
-                      if (teks) ...[
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Text(
-                            m.nama,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight:
-                                  aktif ? FontWeight.w700 : FontWeight.w500,
-                              color: aktif
-                                  ? AppColors.hijauGelap
-                                  : AppColors.teksSekunder,
-                            ),
+              Padding(
+                // Ikon selalu di posisi yang sama (tengah saat ramping).
+                padding: const EdgeInsets.only(left: 19),
+                child: Row(
+                  children: [
+                    Icon(
+                      m.ikon,
+                      size: 21,
+                      color:
+                          aktif ? AppColors.hijauGelap : AppColors.teksSekunder,
+                    ),
+                    if (teks) ...[
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          m.nama,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight:
+                                aktif ? FontWeight.w700 : FontWeight.w500,
+                            color: aktif
+                                ? AppColors.hijauGelap
+                                : AppColors.teksSekunder,
                           ),
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-              )
+              ),
             ],
           ),
         ),

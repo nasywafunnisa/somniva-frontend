@@ -1,45 +1,251 @@
-/// Layanan autentikasi SEMENTARA (simulasi, belum ada server).
-///
-/// Semua fungsi di sini hanya berjalan di dalam aplikasi dan hilang kalau
-/// halaman di-refresh. Nanti, di tahap database, isi fungsi-fungsi ini diganti
-/// pemanggilan ke PHP + MySQL (kirim email berisi kode, cek kode, simpan kata
-/// sandi ter-hash, dan verifikasi token Google). Tampilannya tidak perlu diubah.
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'store_profil.dart';
+
+/// Kesalahan dari server atau jaringan, dengan pesan yang siap ditampilkan.
+class GalatAuth implements Exception {
+  final String pesan;
+  final int? status;
+  GalatAuth(this.pesan, [this.status]);
+
+  @override
+  String toString() => pesan;
+}
+
+/// Layanan autentikasi: memanggil API Laravel (somniva-api).
+/// Daftar, masuk, keluar, dan lupa kata sandi (kode 6 digit).
+/// "Masuk dengan Google" masih simulasi (belum ada API-nya).
 class ServisAuth {
   ServisAuth._();
   static final ServisAuth instance = ServisAuth._();
 
-  /// Kode verifikasi contoh. Belum ada email sungguhan yang dikirim.
-  static const String kodeContoh = '123456';
+  static const String _kunciToken = 'token_somniva';
 
-  /// Kata sandi baru hasil "Lupa kata sandi", per email (huruf kecil).
-  final Map<String, String> _sandiBaru = {};
+  /// Alamat server bisa diganti saat menjalankan aplikasi:
+  /// flutter run --dart-define=API_URL=http://192.168.1.5:8000/api
+  static const String _dariLingkungan = String.fromEnvironment('API_URL');
 
-  String _kunci(String email) => email.trim().toLowerCase();
-
-  /// Meminta kode reset. Sementara hanya menunggu sebentar.
-  Future<void> kirimKodeReset(String email) async {
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+  /// Web/Windows: 127.0.0.1. Emulator Android: 10.0.2.2 (alamat laptop).
+  static String get alamat {
+    if (_dariLingkungan.isNotEmpty) return _dariLingkungan;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api';
+    }
+    return 'http://127.0.0.1:8000/api';
   }
 
-  /// Mengecek kode 6 digit.
+  String? _token;
+
+  bool get sudahMasuk => _token != null;
+
+  Future<String?> _ambilToken() async {
+    if (_token != null) return _token;
+    try {
+      final p = await SharedPreferences.getInstance();
+      _token = p.getString(_kunciToken);
+    } catch (_) {}
+    return _token;
+  }
+
+  Future<void> _simpanToken(String? token) async {
+    _token = token;
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (token == null) {
+        await p.remove(_kunciToken);
+      } else {
+        await p.setString(_kunciToken, token);
+      }
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------------------
+  // Dasar: kirim permintaan dan baca jawaban
+  // ---------------------------------------------------------------------
+
+  Future<http.Response> _kirim(
+    String jalur, {
+    Map<String, dynamic>? isi,
+    bool denganToken = false,
+  }) async {
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    };
+    if (denganToken) {
+      final t = await _ambilToken();
+      if (t != null) headers['Authorization'] = 'Bearer $t';
+    }
+    try {
+      return await http
+          .post(
+            Uri.parse('$alamat$jalur'),
+            headers: headers,
+            body: jsonEncode(isi ?? <String, dynamic>{}),
+          )
+          .timeout(const Duration(seconds: 12));
+    } on TimeoutException {
+      throw GalatAuth('Server terlalu lama menjawab. Coba lagi sebentar.');
+    } catch (_) {
+      throw GalatAuth(
+        'Tidak bisa terhubung ke server. Pastikan server menyala '
+        '(php artisan serve) dan alamatnya benar.',
+      );
+    }
+  }
+
+  Map<String, dynamic> _json(http.Response r) {
+    try {
+      final d = jsonDecode(r.body);
+      return d is Map<String, dynamic> ? d : <String, dynamic>{};
+    } catch (_) {
+      return <String, dynamic>{};
+    }
+  }
+
+  /// Menyusun pesan galat dari jawaban server (validasi 422, dll).
+  GalatAuth _galat(http.Response r) {
+    if (r.statusCode == 429) {
+      return GalatAuth(
+          'Terlalu sering mencoba. Tunggu sebentar lalu coba lagi.', 429);
+    }
+    final d = _json(r);
+    final errors = d['errors'];
+    if (errors is Map && errors.isNotEmpty) {
+      final pertama = errors.values.first;
+      if (pertama is List && pertama.isNotEmpty) {
+        return GalatAuth(_indonesia(pertama.first.toString()), r.statusCode);
+      }
+    }
+    final pesan = d['message'];
+    if (pesan is String && pesan.isNotEmpty && r.statusCode < 500) {
+      return GalatAuth(_indonesia(pesan), r.statusCode);
+    }
+    return GalatAuth(
+      'Server sedang bermasalah (kode ${r.statusCode}). Coba lagi nanti.',
+      r.statusCode,
+    );
+  }
+
+  /// Menerjemahkan beberapa pesan bawaan Laravel yang paling sering muncul.
+  String _indonesia(String p) {
+    final t = p.toLowerCase();
+    if (t.contains('already been taken')) {
+      return 'Email ini sudah terdaftar. Silakan masuk.';
+    }
+    if (t.contains('valid email')) return 'Format email belum benar.';
+    if (t.contains('unauthenticated')) {
+      return 'Sesi berakhir. Silakan masuk lagi.';
+    }
+    return p;
+  }
+
+  int? _angka(dynamic v) => v is int ? v : int.tryParse('$v');
+
+  /// "06:30:00" atau "06:30" menjadi menit sejak tengah malam.
+  int? _menit(dynamic v) {
+    if (v is! String) return null;
+    final bagian = v.split(':');
+    if (bagian.length < 2) return null;
+    final j = int.tryParse(bagian[0]);
+    final m = int.tryParse(bagian[1]);
+    if (j == null || m == null) return null;
+    return j * 60 + m;
+  }
+
+  /// Simpan token dan isi data profil dari jawaban daftar/masuk.
+  Future<void> _mulaiSesi(Map<String, dynamic> d) async {
+    final t = d['token'];
+    if (t is String && t.isNotEmpty) await _simpanToken(t);
+    final p = d['pengguna'];
+    if (p is Map) {
+      StoreProfil.instance.simpanProfil(
+        nama: p['nama']?.toString(),
+        email: p['email']?.toString(),
+        targetJam: _angka(p['target_tidur_jam']),
+        bangunMenit: _menit(p['jam_bangun']),
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Daftar, masuk, keluar
+  // ---------------------------------------------------------------------
+
+  Future<void> daftar({
+    required String nama,
+    required String email,
+    required String sandi,
+    required int targetJam,
+  }) async {
+    final r = await _kirim('/register', isi: {
+      'nama': nama,
+      'email': email,
+      'password': sandi,
+      'target_tidur_jam': targetJam,
+    });
+    if (r.statusCode != 200 && r.statusCode != 201) throw _galat(r);
+    await _mulaiSesi(_json(r));
+  }
+
+  Future<void> masuk(String email, String sandi) async {
+    final r = await _kirim('/login', isi: {
+      'email': email,
+      'password': sandi,
+    });
+    if (r.statusCode != 200) throw _galat(r);
+    await _mulaiSesi(_json(r));
+  }
+
+  /// Keluar: token dicabut di server, lalu dihapus dari perangkat.
+  /// Walaupun server tidak terjangkau, pengguna tetap keluar dari aplikasi.
+  Future<void> keluar() async {
+    try {
+      await _kirim('/logout', denganToken: true);
+    } catch (_) {}
+    await _simpanToken(null);
+  }
+
+  // ---------------------------------------------------------------------
+  // Lupa kata sandi
+  // ---------------------------------------------------------------------
+
+  /// Meminta kode 6 digit. Di server mode pengembangan, jawabannya memuat
+  /// "kode_uji" (karena email belum dikirim sungguhan), dikembalikan di sini.
+  Future<String?> kirimKodeReset(String email) async {
+    final r = await _kirim('/lupa-sandi', isi: {'email': email.trim()});
+    if (r.statusCode != 200) throw _galat(r);
+    final kode = _json(r)['kode_uji'];
+    return kode?.toString();
+  }
+
+  /// Mengecek kode 6 digit. true = benar, false = salah/kedaluwarsa.
   Future<bool> cekKode(String email, String kode) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    return kode.trim() == kodeContoh;
+    final r = await _kirim('/cek-kode', isi: {
+      'email': email.trim(),
+      'kode': kode.trim(),
+    });
+    if (r.statusCode == 200) return true;
+    if (r.statusCode == 422) return false;
+    throw _galat(r);
   }
 
-  /// Menyimpan kata sandi baru untuk [email].
-  Future<void> aturSandiBaru(String email, String sandi) async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    _sandiBaru[_kunci(email)] = sandi;
+  /// Mengganti kata sandi memakai kode yang sudah benar.
+  Future<void> aturSandiBaru(String email, String kode, String sandi) async {
+    final r = await _kirim('/reset-sandi', isi: {
+      'email': email.trim(),
+      'kode': kode.trim(),
+      'password': sandi,
+    });
+    if (r.statusCode != 200) throw _galat(r);
   }
 
-  /// Dipakai saat Masuk. Email yang belum pernah mengganti kata sandi tetap
-  /// diterima seperti sebelumnya (login sementara). Email yang sudah
-  /// mengganti kata sandi harus memakai kata sandi barunya.
-  bool sandiCocok(String email, String sandi) {
-    final tersimpan = _sandiBaru[_kunci(email)];
-    return tersimpan == null || tersimpan == sandi;
-  }
+  // ---------------------------------------------------------------------
+  // Google (masih simulasi)
+  // ---------------------------------------------------------------------
 
   /// Masuk dengan Google (SIMULASI). Nanti: login Google sungguhan lalu
   /// verifikasi token di server.

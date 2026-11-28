@@ -29,6 +29,7 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
   bool _sibuk = false;
   bool _lihat = false;
   String? _galat;
+  String? _kodeUji; // hanya ada di server mode pengembangan
 
   final _kunci0 = GlobalKey<FormState>();
   final _kunci1 = GlobalKey<FormState>();
@@ -59,7 +60,16 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
       _sibuk = true;
       _galat = null;
     });
-    await ServisAuth.instance.kirimKodeReset(_email.text.trim());
+    try {
+      _kodeUji = await ServisAuth.instance.kirimKodeReset(_email.text.trim());
+    } on GalatAuth catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _sibuk = false;
+        _galat = e.pesan;
+      });
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _sibuk = false;
@@ -73,14 +83,24 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
       _sibuk = true;
       _galat = null;
     });
-    final ok = await ServisAuth.instance.cekKode(_email.text, _kode.text);
+    bool ok;
+    try {
+      ok = await ServisAuth.instance.cekKode(_email.text, _kode.text);
+    } on GalatAuth catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _sibuk = false;
+        _galat = e.pesan;
+      });
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _sibuk = false;
       if (ok) {
         _langkah = 2;
       } else {
-        _galat = 'Kode belum benar. Periksa lagi kode 6 digit.';
+        _galat = 'Kode belum benar atau sudah kedaluwarsa. Periksa lagi kode 6 digit.';
       }
     });
   }
@@ -91,7 +111,17 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
       _sibuk = true;
       _galat = null;
     });
-    await ServisAuth.instance.aturSandiBaru(_email.text.trim(), _sandi.text);
+    try {
+      await ServisAuth.instance
+          .aturSandiBaru(_email.text.trim(), _kode.text.trim(), _sandi.text);
+    } on GalatAuth catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _sibuk = false;
+        _galat = e.pesan;
+      });
+      return;
+    }
     if (!mounted) return;
     Navigator.of(context).pop(_email.text.trim());
   }
@@ -205,7 +235,14 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
                 const SizedBox(height: 6),
                 TextButton(
                   onPressed: () async {
-                    await ServisAuth.instance.kirimKodeReset(_email.text);
+                    try {
+                      _kodeUji =
+                          await ServisAuth.instance.kirimKodeReset(_email.text);
+                    } on GalatAuth catch (e) {
+                      if (!mounted) return;
+                      setState(() => _galat = e.pesan);
+                      return;
+                    }
                     if (!mounted) return;
                     setState(() => _galat = 'Kode dikirim ulang.');
                   },
@@ -246,24 +283,26 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.krim,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Text(
-              'Mode contoh: belum ada server email, jadi kode tidak benar-benar dikirim. '
-              'Gunakan kode ${ServisAuth.kodeContoh}.',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
-                color: AppColors.hijauGelap,
+          if (_kodeUji != null) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.krim,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                'Mode pengembangan: email belum benar-benar dikirim. '
+                'Kode kamu: $_kodeUji.',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  height: 1.4,
+                  color: AppColors.hijauGelap,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 14),
+            const SizedBox(height: 14),
+          ],
           KolomTeks(
             label: 'Kode verifikasi',
             controller: _kode,
