@@ -144,11 +144,23 @@ class LaporanTidur {
 
   static LaporanTidur buat(RentangLaporan rentang) {
     final sekarang = DateTime.now();
-    final data = RiwayatTidur.ambil(rentang.jumlahHari);
+    var data = RiwayatTidur.ambil(rentang.jumlahHari);
+    if (data.isEmpty && !StoreTidur.instance.kosong) {
+      // Tidak ada catatan di rentang ini: pakai catatan terakhir saja.
+      final c = StoreTidur.instance.catatan.last;
+      data = [
+        MalamRiwayat(
+          tanggal: c.tanggal,
+          entri: c.entri,
+          skor: HitungSkor.total(c.entri, targetJam: DataContoh.targetJam),
+        ),
+      ];
+    }
     final entri = [for (final m in data) m.entri];
 
     // Rata-rata tiap faktor skor.
-    final jumlahFaktor = HitungSkor.faktor(entri.first).length;
+    final jumlahFaktor =
+        HitungSkor.faktor(StoreTidur.instance.entri).length;
     final total = List<int>.filled(jumlahFaktor, 0);
     final nama = <String>[];
     for (final e in entri) {
@@ -160,7 +172,10 @@ class LaporanTidur {
     }
     final faktorRata = [
       for (var i = 0; i < jumlahFaktor; i++)
-        FaktorSkor(nama[i], (total[i] / entri.length).round()),
+        FaktorSkor(
+          i < nama.length ? nama[i] : '',
+          entri.isEmpty ? 0 : (total[i] / entri.length).round(),
+        ),
     ];
 
     // Sleep Debt. Untuk 7 hari memakai angka yang sama dengan halaman
@@ -209,8 +224,8 @@ class LaporanTidur {
   /// Contoh: "4-10 Nov 2026". [pemisah] di layar memakai en dash,
   /// di PDF memakai tanda hubung biasa.
   String periode({String pemisah = '–'}) {
-    final a = malam.first.tanggal;
-    final b = malam.last.tanggal;
+    final a = malam.isEmpty ? dibuat : malam.first.tanggal;
+    final b = malam.isEmpty ? dibuat : malam.last.tanggal;
     final bln = _bulanPendek[b.month - 1];
     if (a.month == b.month && a.year == b.year) {
       if (a.day == b.day) return '${b.day} $bln ${b.year}';
@@ -221,7 +236,7 @@ class LaporanTidur {
   }
 
   String get namaFile {
-    final b = malam.last.tanggal;
+    final b = malam.isEmpty ? dibuat : malam.last.tanggal;
     final bulan = b.month.toString().padLeft(2, '0');
     final hari = b.day.toString().padLeft(2, '0');
     return 'laporan-tidur-somniva-${b.year}$bulan$hari.pdf';

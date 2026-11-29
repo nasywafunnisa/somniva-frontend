@@ -5,6 +5,7 @@ import '../../core/entri_tidur.dart';
 import '../../core/riwayat_tidur.dart';
 import '../../core/store_tidur.dart';
 import '../../shared/kartu_somniva.dart';
+import '../../shared/kosong_jurnal.dart';
 import '../ekspor/ekspor_page.dart';
 import 'chip_rentang.dart';
 import 'grafik_garis_riwayat.dart';
@@ -31,7 +32,16 @@ class _GrafikRiwayatPageState extends State<GrafikRiwayatPage> {
             constraints: const BoxConstraints(maxWidth: 520),
             child: ListenableBuilder(
               listenable: StoreTidur.instance,
-              builder: (context, _) => _isi(context),
+              builder: (context, _) => StoreTidur.instance.kosong
+                  ? const Padding(
+                      padding: EdgeInsets.all(22),
+                      child: KosongJurnal(
+                        judul: 'Belum ada riwayat tidur',
+                        teks:
+                            'Grafik dan riwayat muncul setelah kamu mengisi jurnal tidur.',
+                      ),
+                    )
+                  : _isi(context),
             ),
           ),
         ),

@@ -375,12 +375,14 @@ class AksiPrivasi {
       context,
       judul: 'Hapus riwayat tidur?',
       isi:
-          'Catatan jurnal yang kamu isi akan dihapus. Data contoh bawaan tetap ada sampai database dibuat. Tindakan ini tidak bisa dibatalkan.',
+          'Semua catatan jurnal tidurmu akan dihapus dari akun ini. Tindakan ini tidak bisa dibatalkan.',
       tombol: 'Hapus',
     );
     if (!ya || !context.mounted) return;
-    StoreTidur.instance.hapusCatatanSaya();
-    _pesan(context, 'Catatan jurnalmu sudah dihapus.');
+    final galat = await StoreTidur.instance.hapusRiwayat();
+    if (!context.mounted) return;
+    _pesan(context,
+        galat == null ? 'Catatan jurnalmu sudah dihapus.' : 'Belum bisa menghapus. $galat');
   }
 
   static Future<void> hapusAkun(BuildContext context) async {

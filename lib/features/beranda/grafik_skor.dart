@@ -56,14 +56,16 @@ class _GrafikPainter extends CustomPainter {
     const kiri = 44.0, kananPad = 18.0, atas = 10.0, bawah = 32.0;
     final plotW = size.width - kiri - kananPad;
     final plotH = size.height - atas - bawah;
-    if (plotW <= 0 || plotH <= 0 || nilai.length < 2) return;
+    if (plotW <= 0 || plotH <= 0 || nilai.isEmpty) return;
 
     double yDari(num v) {
       final dibatasi = v.clamp(60, 100);
       return atas + plotH * (1 - (dibatasi - 60) / 40);
     }
 
-    double xDari(int i) => kiri + plotW * i / (nilai.length - 1);
+    double xDari(int i) => nilai.length == 1
+        ? kiri + plotW / 2
+        : kiri + plotW * i / (nilai.length - 1);
 
     // Garis bantu
     final garis = Paint()

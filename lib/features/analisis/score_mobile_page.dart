@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
-import '../../core/data_contoh.dart';
 import '../../core/format_tanggal.dart';
 import '../../core/store_tidur.dart';
 import '../../shared/kartu_somniva.dart';
+import '../../shared/kosong_jurnal.dart';
 import '../../shared/ring_skor.dart';
 import 'daftar_faktor.dart';
 import 'grafik_riwayat_page.dart';
@@ -19,15 +19,29 @@ class ScoreMobilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: StoreTidur.instance,
-      builder: (context, _) => _isi(context),
+      builder: (context, _) => StoreTidur.instance.kosong
+          ? const SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(22, 22, 22, 20),
+              child: KosongJurnal(
+                judul: 'Belum ada Sleep Score',
+                teks:
+                    'Buka tab Jurnal dan isi catatan tidur pertamamu. Sleep Score dan Sleep Debt akan muncul di sini.',
+              ),
+            )
+          : _isi(context),
     );
   }
 
   Widget _isi(BuildContext context) {
     final store = StoreTidur.instance;
     final skor = store.skor;
-    final naik = skor - DataContoh.skorKemarin;
-    final arah = naik >= 0 ? 'naik $naik poin' : 'turun ${-naik} poin';
+    final sebelum = store.skorSebelumnya;
+    final naik = sebelum == null ? 0 : skor - sebelum;
+    final arah = sebelum == null
+        ? 'catatan pertamamu'
+        : (naik >= 0
+            ? 'naik $naik poin dari catatan sebelumnya'
+            : 'turun ${-naik} poin dari catatan sebelumnya');
     final sekarang = DateTime.now();
 
     return SingleChildScrollView(
@@ -75,7 +89,7 @@ class ScoreMobilePage extends StatelessWidget {
                 RingSkor(nilai: skor, ukuran: 140, tebal: 15),
                 const SizedBox(height: 16),
                 Text(
-                  '${FormatTanggal.labelSkor(skor)} · $arah dari kemarin',
+                  '${FormatTanggal.labelSkor(skor)} · $arah',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 18,

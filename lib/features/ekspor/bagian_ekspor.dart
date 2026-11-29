@@ -3,6 +3,7 @@ import 'package:printing/printing.dart';
 import '../../core/app_colors.dart';
 import '../../core/buat_pdf.dart';
 import '../../core/laporan_tidur.dart';
+import '../../core/store_tidur.dart';
 import '../../shared/chip_hover.dart';
 
 /// Pilihan rentang: 7 hari | 30 hari | Bulan ini.
@@ -227,6 +228,10 @@ class AksiEkspor {
   }
 
   static bool _cek(BuildContext context, IsiLaporan isi) {
+    if (StoreTidur.instance.kosong) {
+      _pesan(context, 'Belum ada catatan tidur. Isi jurnal dulu sebelum mengekspor.');
+      return false;
+    }
     if (isi.kosong) {
       _pesan(context, 'Pilih minimal satu bagian di "Isi laporan".');
       return false;

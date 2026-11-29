@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'store_profil.dart';
+import 'store_tidur.dart';
 
 /// Kesalahan dari server atau jaringan, dengan pesan yang siap ditampilkan.
 class GalatAuth implements Exception {
@@ -169,6 +170,53 @@ class ServisAuth {
         bangunMenit: _menit(p['jam_bangun']),
       );
     }
+    StoreTidur.instance.bersihkan();
+    StoreTidur.instance.muat();
+  }
+
+  // ---------------------------------------------------------------------
+  // Permintaan yang butuh login (jurnal, dll)
+  // ---------------------------------------------------------------------
+
+  /// Kirim permintaan dengan token. [metode]: GET, POST, atau DELETE.
+  /// Mengembalikan isi JSON. Melempar [GalatAuth] kalau gagal.
+  Future<Map<String, dynamic>> panggilAuth(
+    String metode,
+    String jalur, {
+    Map<String, dynamic>? isi,
+  }) async {
+    final t = await _ambilToken();
+    if (t == null) {
+      throw GalatAuth('Kamu belum masuk. Silakan masuk dulu.', 401);
+    }
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $t',
+    };
+    final uri = Uri.parse('$alamat$jalur');
+    late http.Response r;
+    try {
+      if (metode == 'GET') {
+        r = await http.get(uri, headers: headers);
+      } else if (metode == 'DELETE') {
+        r = await http.delete(uri, headers: headers);
+      } else {
+        r = await http.post(uri,
+            headers: headers, body: jsonEncode(isi ?? <String, dynamic>{}));
+      }
+    } catch (_) {
+      throw GalatAuth(
+        'Tidak bisa terhubung ke server. Pastikan server menyala '
+        'dan kamu tersambung ke internet.',
+      );
+    }
+    if (r.statusCode == 401) {
+      await _simpanToken(null);
+      throw GalatAuth('Sesi berakhir. Silakan masuk lagi.', 401);
+    }
+    if (r.statusCode < 200 || r.statusCode >= 300) throw _galat(r);
+    return _json(r);
   }
 
   // ---------------------------------------------------------------------
@@ -200,6 +248,7 @@ class ServisAuth {
             bangunMenit: _menit(p['jam_bangun']),
           );
         }
+        StoreTidur.instance.muat();
         return true;
       }
       if (r.statusCode == 401) await _simpanToken(null);
@@ -245,6 +294,7 @@ class ServisAuth {
       await _kirim('/logout', denganToken: true);
     } catch (_) {}
     await _simpanToken(null);
+    StoreTidur.instance.bersihkan();
   }
 
   // ---------------------------------------------------------------------

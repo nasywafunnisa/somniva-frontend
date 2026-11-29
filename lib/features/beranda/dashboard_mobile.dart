@@ -3,6 +3,7 @@ import '../../core/app_colors.dart';
 import '../../core/data_contoh.dart';
 import '../../core/format_tanggal.dart';
 import '../../shared/kartu_somniva.dart';
+import '../../shared/kosong_jurnal.dart';
 import '../../shared/ring_skor.dart';
 import '../../shared/tombol_somniva.dart';
 import '../../core/entri_tidur.dart';
@@ -57,11 +58,14 @@ class DashboardMobile extends StatelessWidget {
               children: [
                 _kepala(sekarang),
                 const SizedBox(height: 16),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onLihatSkor,
-                  child: _kartuSkor(),
-                ),
+                if (StoreTidur.instance.kosong)
+                  KosongJurnal(onTap: onCatat)
+                else
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onLihatSkor,
+                    child: _kartuSkor(),
+                  ),
                 const SizedBox(height: 14),
                 IntrinsicHeight(
                   child: Row(
@@ -126,11 +130,13 @@ class DashboardMobile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TombolUtama(
-                teks: 'Catat tidur & kebiasaan hari ini',
-                onTap: onCatat,
-              ),
-              const SizedBox(height: 10),
+              if (StoreTidur.instance.bolehCatatHariIni) ...[
+                TombolUtama(
+                  teks: 'Catat tidur & kebiasaan hari ini',
+                  onTap: onCatat,
+                ),
+                const SizedBox(height: 10),
+              ],
               const Text(
                 'Skor bersifat edukatif, bukan diagnosis medis.',
                 textAlign: TextAlign.center,
@@ -259,8 +265,12 @@ class DashboardMobile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       child: _IsiKecil(
         label: 'Sleep Debt',
-        nilai: EntriTidur.formatDurasi(StoreTidur.instance.sleepDebtMenit),
-        ket: DataContoh.sleepDebtKet,
+        nilai: StoreTidur.instance.kosong
+            ? '—'
+            : EntriTidur.formatDurasi(StoreTidur.instance.sleepDebtMenit),
+        ket: StoreTidur.instance.kosong
+            ? 'Belum ada catatan'
+            : DataContoh.sleepDebtKet,
       ),
     );
   }

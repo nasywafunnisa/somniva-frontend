@@ -6,6 +6,8 @@ import '../../core/nav_app.dart';
 import '../../core/format_tanggal.dart';
 import '../../core/store_tidur.dart';
 import '../../shared/kartu_somniva.dart';
+import '../../shared/kosong_jurnal.dart';
+import '../jurnal/jurnal_web_page.dart';
 import '../../shared/ring_skor.dart';
 import 'blok_debt.dart';
 import 'daftar_faktor.dart';
@@ -18,15 +20,29 @@ class ScoreDebtWeb extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: StoreTidur.instance,
-      builder: (context, _) => _isi(context),
+      builder: (context, _) => StoreTidur.instance.kosong
+          ? KosongJurnal(
+              judul: 'Belum ada Sleep Score',
+              teks:
+                  'Isi jurnal tidur pertamamu supaya Sleep Score dan Sleep Debt bisa dihitung.',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const JurnalWebPage()),
+              ),
+            )
+          : _isi(context),
     );
   }
 
   Widget _isi(BuildContext context) {
     final store = StoreTidur.instance;
     final skor = store.skor;
-    final naik = skor - DataContoh.skorKemarin;
-    final arah = naik >= 0 ? 'Naik $naik poin' : 'Turun ${-naik} poin';
+    final sebelum = store.skorSebelumnya;
+    final naik = sebelum == null ? 0 : skor - sebelum;
+    final arah = sebelum == null
+        ? 'Ini catatan pertamamu'
+        : (naik >= 0
+            ? 'Naik $naik poin dari catatan sebelumnya'
+            : 'Turun ${-naik} poin dari catatan sebelumnya');
     final sekarang = DateTime.now();
     final tgl = FormatTanggal.panjang(sekarang, tahun: false);
 
@@ -54,7 +70,7 @@ class ScoreDebtWeb extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '$tgl · ${store.entri.durasiTeks} tidur. $arah dari kemarin.',
+                      '$tgl · ${store.entri.durasiTeks} tidur. $arah.',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,

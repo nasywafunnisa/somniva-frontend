@@ -163,8 +163,23 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
     );
   }
 
-  void _simpan() {
-    StoreTidur.instance.simpan(_e);
+  bool _menyimpan = false;
+
+  Future<void> _simpan() async {
+    if (_menyimpan) return;
+    setState(() => _menyimpan = true);
+    final galat = await StoreTidur.instance.simpan(_e);
+    if (!mounted) return;
+    setState(() => _menyimpan = false);
+    if (galat != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Jurnal belum tersimpan. $galat'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     final skor = StoreTidur.instance.skor;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -247,7 +262,7 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
           child: TombolUtama(
-            teks: 'Simpan & lihat Sleep Score',
+            teks: _menyimpan ? 'Menyimpan…' : 'Simpan & lihat Sleep Score',
             onTap: _simpan,
           ),
         ),

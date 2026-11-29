@@ -6,6 +6,7 @@ import '../../core/data_contoh.dart';
 import '../../core/format_tanggal.dart';
 import '../../shared/hover_angkat.dart';
 import '../../shared/kartu_somniva.dart';
+import '../../shared/kosong_jurnal.dart';
 import '../../shared/logo_somniva.dart';
 import '../../shared/tombol_somniva.dart';
 import '../../core/entri_tidur.dart';
@@ -32,37 +33,48 @@ class DashboardWeb extends StatelessWidget {
 
   Widget _isi(BuildContext context) {
     final sekarang = DateTime.now();
-    final e = StoreTidur.instance.entri;
-    final skor = StoreTidur.instance.skor;
-    final naik = skor - DataContoh.skorKemarin;
-    final selisih = naik >= 0 ? 'naik $naik poin' : 'turun ${-naik} poin';
+    final store = StoreTidur.instance;
+    final kosong = store.kosong;
+    final e = store.entri;
+    final skor = store.skor;
+    final sebelum = store.skorSebelumnya;
+    String ketSkor = FormatTanggal.labelSkor(skor);
+    if (sebelum != null) {
+      final naik = skor - sebelum;
+      ketSkor += ' · ${naik >= 0 ? 'naik $naik poin' : 'turun ${-naik} poin'}';
+    }
+    final konsistensi = store.konsistensiPersen;
 
     final statistik = <Widget>[
       _KartuStat(
         label: 'Sleep Score semalam',
         ikon: Icons.dark_mode_outlined,
-        nilai: '$skor',
-        ket: '${FormatTanggal.labelSkor(skor)} · $selisih',
+        nilai: kosong ? '—' : '$skor',
+        ket: kosong ? 'Belum ada catatan' : ketSkor,
       ),
       _KartuStat(
         label: 'Durasi tidur',
         ikon: Icons.schedule_rounded,
-        nilai: e.durasiTeks,
-        ket: e.rentangTeks,
+        nilai: kosong ? '—' : e.durasiTeks,
+        ket: kosong ? 'Belum ada catatan' : e.rentangTeks,
       ),
       _KartuStat(
         label: 'Sleep Debt',
         ikon: Icons.calendar_today_outlined,
-        nilai: EntriTidur.formatDurasi(StoreTidur.instance.sleepDebtMenit),
-        ket: DataContoh.sleepDebtKet,
+        nilai: kosong ? '—' : EntriTidur.formatDurasi(store.sleepDebtMenit),
+        ket: kosong ? 'Belum ada catatan' : DataContoh.sleepDebtKet,
       ),
-      const _KartuStat(
+      _KartuStat(
         label: 'Konsistensi jadwal',
         ikon: Icons.show_chart_rounded,
-        nilai: '${DataContoh.konsistensi}%',
-        ket: DataContoh.konsistensiKet,
+        nilai: konsistensi == null ? '—' : '$konsistensi%',
+        ket: konsistensi == null
+            ? 'Butuh minimal 2 catatan'
+            : 'Selisih jam tidur ±${store.selisihJamTidurMenit} mnt',
       ),
     ];
+
+    final catatan7 = store.catatanHari(7);
 
     return LayoutBuilder(
       builder: (context, box) {
@@ -104,10 +116,33 @@ class DashboardWeb extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 18),
-              GrafikSkor(
-                nilai: DataContoh.skorMingguan,
-                label: FormatTanggal.tujuhHariTerakhir(sekarang),
-              ),
+              if (catatan7.isEmpty)
+                const SizedBox(
+                  height: 240,
+                  child: Center(
+                    child: Text(
+                      'Belum ada data. Grafik muncul setelah kamu mengisi jurnal.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.teksSekunder,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                GrafikSkor(
+                  nilai: [
+                    for (final c in catatan7)
+                      HitungSkor.total(c.entri,
+                          targetJam: DataContoh.targetJam),
+                  ],
+                  label: [
+                    for (final c in catatan7)
+                      FormatTanggal.hariPendek(c.tanggal),
+                  ],
+                ),
             ],
           ),
         );
@@ -279,6 +314,10 @@ class DashboardWeb extends StatelessWidget {
           children: [
             _kepala(context, sekarang),
             const SizedBox(height: 24),
+            if (kosong) ...[
+              KosongJurnal(onTap: () => _isiJurnal(context)),
+              const SizedBox(height: 20),
+            ],
             if (sempit) ...[
               _baris([statistik[0], statistik[1]]),
               const SizedBox(height: 16),
@@ -321,6 +360,13 @@ class DashboardWeb extends StatelessWidget {
     );
   }
 
+  Future<void> _isiJurnal(BuildContext context) async {
+    final disimpan = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const JurnalWebPage()),
+    );
+    if (disimpan == true) onPindah(1); // 1 = Score & Debt
+  }
+
   Widget _kepala(BuildContext context, DateTime sekarang) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,31 +404,28 @@ class DashboardWeb extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 16),
-        SizedBox(
-          height: 50,
-          child: ElevatedButton(
-            onPressed: () async {
-              final disimpan = await Navigator.of(context).push<bool>(
-                MaterialPageRoute(builder: (_) => const JurnalWebPage()),
-              );
-              if (disimpan == true) onPindah(1); // 1 = Score & Debt
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.hijauTua,
-              foregroundColor: Colors.white,
-              elevation: 6,
-              shadowColor: const Color(0x552F3A2B),
-              padding: const EdgeInsets.symmetric(horizontal: 26),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(25),
+        if (StoreTidur.instance.bolehCatatHariIni) ...[
+          SizedBox(
+            height: 50,
+            child: ElevatedButton(
+              onPressed: () => _isiJurnal(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.hijauTua,
+                foregroundColor: Colors.white,
+                elevation: 6,
+                shadowColor: const Color(0x552F3A2B),
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(25),
+                ),
+              ),
+              child: const Text(
+                'Catat tidur hari ini',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
-            child: const Text(
-              'Catat tidur hari ini',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-            ),
           ),
-        ),
+        ],
         const SizedBox(width: 12),
         Material(
           color: AppColors.hijauPastel,

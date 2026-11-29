@@ -160,8 +160,10 @@ class _TampilanPageState extends State<TampilanPage> {
       listenable: StoreTidur.instance,
       builder: (context, _) {
         final tidur = StoreTidur.instance;
-        final skor = tidur.skor;
-        final nilai = skor >= 80 ? 'Baik' : (skor >= 60 ? 'Cukup' : 'Perlu perbaikan');
+        final skor = tidur.kosong ? 0 : tidur.skor;
+        final nilai = tidur.kosong
+            ? 'Belum ada data'
+            : (skor >= 80 ? 'Baik' : (skor >= 60 ? 'Cukup' : 'Perlu perbaikan'));
         return KartuSomniva(
           radius: 30,
           padding: const EdgeInsets.all(22),
@@ -183,7 +185,9 @@ class _TampilanPageState extends State<TampilanPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${tidur.entri.durasiTeks} · ${tidur.entri.rentangTeks}',
+                      tidur.kosong
+                          ? 'Belum ada catatan'
+                          : '${tidur.entri.durasiTeks} · ${tidur.entri.rentangTeks}',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,

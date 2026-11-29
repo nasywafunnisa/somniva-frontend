@@ -6,6 +6,8 @@ import '../../core/format_tanggal.dart';
 import '../../core/riwayat_tidur.dart';
 import '../../core/store_tidur.dart';
 import '../../shared/kartu_somniva.dart';
+import '../../shared/kosong_jurnal.dart';
+import '../jurnal/jurnal_web_page.dart';
 import 'chip_rentang.dart';
 import 'grafik_durasi.dart';
 
@@ -25,7 +27,16 @@ class _GrafikRiwayatWebState extends State<GrafikRiwayatWeb> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: StoreTidur.instance,
-      builder: (context, _) => _isi(context),
+      builder: (context, _) => StoreTidur.instance.kosong
+          ? KosongJurnal(
+              judul: 'Belum ada riwayat tidur',
+              teks:
+                  'Grafik dan riwayat per malam muncul setelah kamu mengisi jurnal tidur.',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const JurnalWebPage()),
+              ),
+            )
+          : _isi(context),
     );
   }
 

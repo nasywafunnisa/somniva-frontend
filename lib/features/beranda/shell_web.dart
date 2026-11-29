@@ -252,12 +252,16 @@ class _ShellWebState extends State<ShellWeb> {
     final m = _menu[i];
 
     final isi = Material(
-      color: aktif ? AppColors.hijauPastel : Colors.transparent,
+      // Jangan pakai Colors.transparent: saat berganti menu warnanya ikut
+      // beranimasi lewat hitam. Pakai hijau yang sama dengan alpha 0.
+      color: aktif
+          ? AppColors.hijauPastel
+          : AppColors.hijauPastel.withAlpha(0),
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        hoverColor: aktif ? Colors.transparent : AppColors.hijauMuda,
+        hoverColor: aktif ? AppColors.hijauPastel : AppColors.hijauMuda,
         onTap: () => setState(() => _terpilih = i),
         child: SizedBox(
           height: 48,
@@ -280,10 +284,13 @@ class _ShellWebState extends State<ShellWeb> {
                   ),
                 ),
               ),
-              Padding(
-                // Ikon selalu di posisi yang sama (tengah saat ramping).
+              Positioned.fill(
+                // Ikon selalu di posisi yang sama (tengah saat ramping),
+                // dan isi menu berada di tengah tinggi kotak.
+                child: Padding(
                 padding: const EdgeInsets.only(left: 19),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Icon(
                       m.ikon,
@@ -311,6 +318,7 @@ class _ShellWebState extends State<ShellWeb> {
                       ),
                     ],
                   ],
+                ),
                 ),
               ),
             ],

@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/store_tema.dart';
 import '../../core/app_colors.dart';
 import '../../core/laporan_tidur.dart';
+import '../../core/store_tidur.dart';
+import '../../shared/kosong_jurnal.dart';
+import '../jurnal/jurnal_web_page.dart';
 import '../../shared/kartu_somniva.dart';
 import '../../shared/tombol_somniva.dart';
 import 'bagian_ekspor.dart';
@@ -33,6 +36,23 @@ class _EksporWebState extends State<EksporWeb> {
 
   @override
   Widget build(BuildContext context) {
+    if (StoreTidur.instance.kosong) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _kepala(context),
+          const SizedBox(height: 22),
+          KosongJurnal(
+            judul: 'Belum ada catatan untuk diekspor',
+            teks:
+                'Isi jurnal tidur dulu. Setelah itu kamu bisa membuat laporan PDF.',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const JurnalWebPage()),
+            ),
+          ),
+        ],
+      );
+    }
     final laporan = LaporanTidur.buat(_rentang);
 
     return Column(

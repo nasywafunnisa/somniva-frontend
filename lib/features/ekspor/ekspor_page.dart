@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/laporan_tidur.dart';
+import '../../core/store_tidur.dart';
+import '../../shared/kosong_jurnal.dart';
 import '../../shared/kartu_somniva.dart';
 import '../../shared/ring_skor.dart';
 import '../../shared/tombol_somniva.dart';
@@ -32,6 +34,33 @@ class _EksporPageState extends State<EksporPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (StoreTidur.instance.kosong) {
+      return Scaffold(
+        backgroundColor: AppColors.krimTerang,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _kepala(context),
+                    const SizedBox(height: 18),
+                    const KosongJurnal(
+                      judul: 'Belum ada catatan untuk diekspor',
+                      teks:
+                          'Isi jurnal tidur dulu. Setelah itu kamu bisa membuat laporan PDF.',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final laporan = LaporanTidur.buat(_rentang);
 
     return Scaffold(
