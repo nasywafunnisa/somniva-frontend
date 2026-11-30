@@ -135,7 +135,7 @@ class ServisAuth {
   String _indonesia(String p) {
     final t = p.toLowerCase();
     if (t.contains('already been taken')) {
-      return 'Email ini sudah terdaftar. Silakan masuk.';
+      return 'Email ini sudah dipakai akun lain.';
     }
     if (t.contains('valid email')) return 'Format email belum benar.';
     if (t.contains('unauthenticated')) {
@@ -172,13 +172,14 @@ class ServisAuth {
     }
     StoreTidur.instance.bersihkan();
     StoreTidur.instance.muat();
+    StoreProfil.instance.muatIzin();
   }
 
   // ---------------------------------------------------------------------
   // Permintaan yang butuh login (jurnal, dll)
   // ---------------------------------------------------------------------
 
-  /// Kirim permintaan dengan token. [metode]: GET, POST, atau DELETE.
+  /// Kirim permintaan dengan token. [metode]: GET, POST, PUT, atau DELETE.
   /// Mengembalikan isi JSON. Melempar [GalatAuth] kalau gagal.
   Future<Map<String, dynamic>> panggilAuth(
     String metode,
@@ -201,6 +202,9 @@ class ServisAuth {
         r = await http.get(uri, headers: headers);
       } else if (metode == 'DELETE') {
         r = await http.delete(uri, headers: headers);
+      } else if (metode == 'PUT') {
+        r = await http.put(uri,
+            headers: headers, body: jsonEncode(isi ?? <String, dynamic>{}));
       } else {
         r = await http.post(uri,
             headers: headers, body: jsonEncode(isi ?? <String, dynamic>{}));
@@ -249,6 +253,7 @@ class ServisAuth {
           );
         }
         StoreTidur.instance.muat();
+        StoreProfil.instance.muatIzin();
         return true;
       }
       if (r.statusCode == 401) await _simpanToken(null);
@@ -295,6 +300,21 @@ class ServisAuth {
     } catch (_) {}
     await _simpanToken(null);
     StoreTidur.instance.bersihkan();
+    StoreProfil.instance.reset();
+  }
+
+  /// Hapus akun beserta semua datanya di server. null = berhasil,
+  /// selain itu pesan galat.
+  Future<String?> hapusAkun() async {
+    try {
+      await panggilAuth('DELETE', '/akun');
+    } on GalatAuth catch (e) {
+      return e.pesan;
+    }
+    await _simpanToken(null);
+    StoreTidur.instance.bersihkan();
+    StoreProfil.instance.reset();
+    return null;
   }
 
   // ---------------------------------------------------------------------

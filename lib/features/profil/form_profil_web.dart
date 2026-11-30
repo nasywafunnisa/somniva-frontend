@@ -6,6 +6,7 @@ import '../../core/validator.dart';
 import '../../shared/kolom_teks_somniva.dart';
 import '../../shared/saklar_somniva.dart';
 import '../../shared/util.dart';
+import 'bagian_profil.dart';
 
 /// Formulir Profil & target tidur untuk WEB.
 /// - Nama | Email dan Jam bangun | Target tidur berdampingan ([dua] = true).
@@ -26,6 +27,7 @@ class _FormProfilWebState extends State<FormProfilWeb> {
   late final TextEditingController _email;
   late int _bangun;
   late int _target;
+  bool _menyimpan = false;
 
   @override
   void initState() {
@@ -69,21 +71,25 @@ class _FormProfilWebState extends State<FormProfilWeb> {
     if (t != null) setState(() => _bangun = t.hour * 60 + t.minute);
   }
 
-  void _simpan() {
-    if (!_kunci.currentState!.validate()) return;
-    StoreProfil.instance.simpanProfil(
+  Future<void> _simpan() async {
+    if (_menyimpan || !_kunci.currentState!.validate()) return;
+    setState(() => _menyimpan = true);
+    final galat = await StoreProfil.instance.simpanKeServer(
       nama: _nama.text,
       email: _email.text,
       bangunMenit: _bangun,
       targetJam: _target,
     );
+    if (!mounted) return;
+    setState(() => _menyimpan = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('Perubahan disimpan.'),
+        content: Text(
+          galat == null ? 'Perubahan disimpan.' : 'Belum tersimpan. $galat',
+        ),
       ),
     );
-    setState(() {});
   }
 
   void _batalkan() {
@@ -149,7 +155,7 @@ class _FormProfilWebState extends State<FormProfilWeb> {
               SizedBox(
                 height: 54,
                 child: ElevatedButton(
-                  onPressed: berubah ? _simpan : null,
+                  onPressed: (berubah && !_menyimpan) ? _simpan : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.hijauTua,
                     foregroundColor: Colors.white,
@@ -161,10 +167,10 @@ class _FormProfilWebState extends State<FormProfilWeb> {
                       borderRadius: BorderRadius.circular(27),
                     ),
                   ),
-                  child: const Text(
-                    'Simpan perubahan',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  child: Text(
+                    _menyimpan ? 'Menyimpan…' : 'Simpan perubahan',
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -318,11 +324,11 @@ class DaftarIzinWeb extends StatelessWidget {
         final p = StoreProfil.instance;
         final baris = <Widget>[
           _baris('Simpan riwayat tidur', 'Dipakai untuk grafik dan skor',
-              p.simpanRiwayat, (v) => p.ubahIzin(simpanRiwayat: v)),
+              p.simpanRiwayat, (v) => ubahIzinData(context, simpanRiwayat: v)),
           _baris('Analisis korelasi', 'Hubungan kebiasaan dan skor',
-              p.analisisKorelasi, (v) => p.ubahIzin(analisisKorelasi: v)),
+              p.analisisKorelasi, (v) => ubahIzinData(context, analisisKorelasi: v)),
           _baris('Rekomendasi pribadi', 'Waktu tidur dan program',
-              p.rekomendasiPribadi, (v) => p.ubahIzin(rekomendasiPribadi: v)),
+              p.rekomendasiPribadi, (v) => ubahIzinData(context, rekomendasiPribadi: v)),
         ];
         return Column(
           children: [

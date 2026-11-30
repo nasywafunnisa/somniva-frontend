@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'servis_auth.dart';
 
-/// Data profil dan izin privasi (disimpan selama aplikasi terbuka).
-/// Hilang kalau halaman di-refresh. Penyimpanan permanen = tahap database.
+/// Data profil dan izin privasi pengguna yang sedang masuk.
+/// Disimpan di server (API Laravel) dan dimuat lagi setiap kali masuk.
 class StoreProfil extends ChangeNotifier {
   StoreProfil._();
   static final StoreProfil instance = StoreProfil._();
@@ -51,18 +52,101 @@ class StoreProfil extends ChangeNotifier {
     notifyListeners();
   }
 
-  void ubahIzin({
+  static String _jam(int menit) =>
+      '${(menit ~/ 60).toString().padLeft(2, '0')}:${(menit % 60).toString().padLeft(2, '0')}';
+
+  /// Simpan perubahan profil ke server. null = berhasil, selain itu pesan galat.
+  Future<String?> simpanKeServer({
+    required String nama,
+    required String email,
+    required int bangunMenit,
+    required int targetJam,
+  }) async {
+    try {
+      final d = await ServisAuth.instance.panggilAuth('PUT', '/profil', isi: {
+        'nama': nama.trim(),
+        'email': email.trim(),
+        'target_tidur_jam': targetJam,
+        'jam_bangun': _jam(bangunMenit),
+      });
+      // Pakai data dari server kalau ada, supaya tampilan sama dengan database.
+      final p = d['pengguna'];
+      if (p is Map) {
+        final jam = '${p['jam_bangun'] ?? ''}'.split(':');
+        int? menit;
+        if (jam.length >= 2) {
+          final j = int.tryParse(jam[0]);
+          final m = int.tryParse(jam[1]);
+          if (j != null && m != null) menit = j * 60 + m;
+        }
+        simpanProfil(
+          nama: p['nama']?.toString() ?? nama,
+          email: p['email']?.toString() ?? email,
+          bangunMenit: menit ?? bangunMenit,
+          targetJam: p['target_tidur_jam'] is int
+              ? p['target_tidur_jam'] as int
+              : targetJam,
+        );
+      } else {
+        simpanProfil(
+          nama: nama,
+          email: email,
+          bangunMenit: bangunMenit,
+          targetJam: targetJam,
+        );
+      }
+      return null;
+    } on GalatAuth catch (e) {
+      return e.pesan;
+    }
+  }
+
+  /// Ambil 3 izin privasi dari server.
+  Future<void> muatIzin() async {
+    try {
+      final d = await ServisAuth.instance.panggilAuth('GET', '/privasi');
+      final x = d['data'];
+      if (x is Map) {
+        _simpanRiwayat = x['simpan_riwayat'] != false;
+        _analisisKorelasi = x['analisis_korelasi'] != false;
+        _rekomendasiPribadi = x['rekomendasi_pribadi'] != false;
+        notifyListeners();
+      }
+    } on GalatAuth {
+      // Biarkan nilai bawaan; akan dicoba lagi saat masuk berikutnya.
+    }
+  }
+
+  /// Ubah izin: tampil langsung, lalu dikirim ke server. Kalau gagal,
+  /// nilainya dikembalikan. null = berhasil, selain itu pesan galat.
+  Future<String?> ubahIzin({
     bool? simpanRiwayat,
     bool? analisisKorelasi,
     bool? rekomendasiPribadi,
-  }) {
+  }) async {
+    final lama = [_simpanRiwayat, _analisisKorelasi, _rekomendasiPribadi];
     _simpanRiwayat = simpanRiwayat ?? _simpanRiwayat;
     _analisisKorelasi = analisisKorelasi ?? _analisisKorelasi;
     _rekomendasiPribadi = rekomendasiPribadi ?? _rekomendasiPribadi;
     notifyListeners();
+    try {
+      await ServisAuth.instance.panggilAuth('PUT', '/privasi', isi: {
+        if (simpanRiwayat != null) 'simpan_riwayat': simpanRiwayat,
+        if (analisisKorelasi != null) 'analisis_korelasi': analisisKorelasi,
+        if (rekomendasiPribadi != null)
+          'rekomendasi_pribadi': rekomendasiPribadi,
+      });
+      return null;
+    } on GalatAuth catch (e) {
+      _simpanRiwayat = lama[0];
+      _analisisKorelasi = lama[1];
+      _rekomendasiPribadi = lama[2];
+      notifyListeners();
+      return e.pesan;
+    }
   }
 
-  /// Dipakai "Hapus akun & semua data": kembali ke data awal.
+  /// Dipakai saat keluar / akun dihapus: kembali ke data awal (hanya di aplikasi).
   void reset() {
     _nama = _namaAwal;
     _email = _emailAwal;

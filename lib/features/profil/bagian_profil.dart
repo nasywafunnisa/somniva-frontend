@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/entri_tidur.dart';
 import '../../core/laporan_tidur.dart';
+import '../../core/servis_auth.dart';
 import '../../core/store_profil.dart';
 import '../../core/store_tidur.dart';
 import '../../core/validator.dart';
@@ -15,6 +16,23 @@ void _pesan(BuildContext context, String teks) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(behavior: SnackBarBehavior.floating, content: Text(teks)),
   );
+}
+
+/// Ubah izin privasi dan tampilkan pesan kalau gagal (saklar dikembalikan).
+Future<void> ubahIzinData(
+  BuildContext context, {
+  bool? simpanRiwayat,
+  bool? analisisKorelasi,
+  bool? rekomendasiPribadi,
+}) async {
+  final galat = await StoreProfil.instance.ubahIzin(
+    simpanRiwayat: simpanRiwayat,
+    analisisKorelasi: analisisKorelasi,
+    rekomendasiPribadi: rekomendasiPribadi,
+  );
+  if (galat != null && context.mounted) {
+    _pesan(context, 'Pengaturan belum tersimpan. $galat');
+  }
 }
 
 /// Formulir Profil & target tidur: nama, email, jam bangun, target 7/8/9 jam.
@@ -35,6 +53,7 @@ class _FormProfilState extends State<FormProfil> {
   late final TextEditingController _email;
   late int _bangun;
   late int _target;
+  bool _menyimpan = false;
 
   @override
   void initState() {
@@ -65,14 +84,21 @@ class _FormProfilState extends State<FormProfil> {
     if (t != null) setState(() => _bangun = t.hour * 60 + t.minute);
   }
 
-  void _simpan() {
-    if (!_kunci.currentState!.validate()) return;
-    StoreProfil.instance.simpanProfil(
+  Future<void> _simpan() async {
+    if (_menyimpan || !_kunci.currentState!.validate()) return;
+    setState(() => _menyimpan = true);
+    final galat = await StoreProfil.instance.simpanKeServer(
       nama: _nama.text,
       email: _email.text,
       bangunMenit: _bangun,
       targetJam: _target,
     );
+    if (!mounted) return;
+    setState(() => _menyimpan = false);
+    if (galat != null) {
+      _pesan(context, 'Belum tersimpan. $galat');
+      return;
+    }
     _pesan(context, 'Perubahan disimpan.');
     widget.setelahSimpan?.call();
   }
@@ -164,7 +190,7 @@ class _FormProfilState extends State<FormProfil> {
               width: widget.tombolPenuh ? double.infinity : null,
               height: 54,
               child: ElevatedButton(
-                onPressed: _simpan,
+                onPressed: _menyimpan ? null : _simpan,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.hijauTua,
                   foregroundColor: Colors.white,
@@ -174,9 +200,10 @@ class _FormProfilState extends State<FormProfil> {
                     borderRadius: BorderRadius.circular(27),
                   ),
                 ),
-                child: const Text(
-                  'Simpan perubahan',
-                  style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700),
+                child: Text(
+                  _menyimpan ? 'Menyimpan…' : 'Simpan perubahan',
+                  style: const TextStyle(
+                      fontSize: 16.5, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -224,13 +251,13 @@ class DaftarIzinData extends StatelessWidget {
           children: [
             _baris('Simpan riwayat tidur', 'Dipakai untuk grafik dan skor',
                 p.simpanRiwayat,
-                (v) => p.ubahIzin(simpanRiwayat: v)),
+                (v) => ubahIzinData(context, simpanRiwayat: v)),
             _baris('Analisis korelasi', 'Hubungan kebiasaan dan skor',
                 p.analisisKorelasi,
-                (v) => p.ubahIzin(analisisKorelasi: v)),
+                (v) => ubahIzinData(context, analisisKorelasi: v)),
             _baris('Rekomendasi pribadi', 'Waktu tidur dan program',
                 p.rekomendasiPribadi,
-                (v) => p.ubahIzin(rekomendasiPribadi: v)),
+                (v) => ubahIzinData(context, rekomendasiPribadi: v)),
           ],
         );
       },
@@ -394,8 +421,12 @@ class AksiPrivasi {
       tombol: 'Hapus akun',
     );
     if (!ya || !context.mounted) return;
-    StoreTidur.instance.hapusCatatanSaya();
-    StoreProfil.instance.reset();
+    final galat = await ServisAuth.instance.hapusAkun();
+    if (!context.mounted) return;
+    if (galat != null) {
+      _pesan(context, 'Akun belum bisa dihapus. $galat');
+      return;
+    }
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginPage()),
       (route) => false,
