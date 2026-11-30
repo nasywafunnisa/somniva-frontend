@@ -404,7 +404,7 @@ class DashboardWeb extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 16),
-        if (StoreTidur.instance.bolehCatatHariIni) ...[
+        if (StoreTidur.instance.tampilTombolCatat) ...[
           SizedBox(
             height: 50,
             child: ElevatedButton(
@@ -419,9 +419,12 @@ class DashboardWeb extends StatelessWidget {
                   borderRadius: BorderRadius.circular(25),
                 ),
               ),
-              child: const Text(
-                'Catat tidur hari ini',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              child: Text(
+                StoreTidur.instance.sudahCatatHariIni
+                    ? 'Ubah catatan hari ini'
+                    : 'Catat tidur hari ini',
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
           ),

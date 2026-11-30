@@ -130,9 +130,11 @@ class DashboardMobile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (StoreTidur.instance.bolehCatatHariIni) ...[
+              if (StoreTidur.instance.tampilTombolCatat) ...[
                 TombolUtama(
-                  teks: 'Catat tidur & kebiasaan hari ini',
+                  teks: StoreTidur.instance.sudahCatatHariIni
+                      ? 'Ubah catatan hari ini'
+                      : 'Catat tidur & kebiasaan hari ini',
                   onTap: onCatat,
                 ),
                 const SizedBox(height: 10),

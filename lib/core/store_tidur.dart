@@ -59,6 +59,14 @@ class StoreTidur extends ChangeNotifier {
   bool get bolehCatatHariIni =>
       _catatan.isNotEmpty && _catatan.first.tanggal.isBefore(_hariIni());
 
+  /// true kalau hari ini sudah ada catatan (bisa diubah lewat tombol).
+  bool get sudahCatatHariIni =>
+      _catatan.any((c) => c.tanggal == _hariIni());
+
+  /// Tombol di Dashboard tampil kalau boleh mencatat hari ini (mulai hari
+  /// kedua) ATAU hari ini sudah ada catatan yang bisa diubah.
+  bool get tampilTombolCatat => bolehCatatHariIni || sudahCatatHariIni;
+
   /// Catatan terakhir. Kalau belum ada, nilai awal formulir.
   EntriTidur get entri => _catatan.isEmpty ? _awal : _catatan.last.entri;
 
