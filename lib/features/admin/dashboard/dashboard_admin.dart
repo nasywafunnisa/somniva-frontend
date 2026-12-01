@@ -57,7 +57,7 @@ class DashboardAdmin extends StatelessWidget {
               const SizedBox(height: 20),
               grafik,
               const SizedBox(height: 16),
-              program,
+              IntrinsicHeight(child: program),
             ] else ...[
               _baris(stat),
               const SizedBox(height: 20),
@@ -275,13 +275,12 @@ class _KartuPendaftar extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _KotakRingkas(
-                    label: 'Total pendaftar', nilai: '$total'),
+                child: _KotakRingkas(label: 'Total pendaftar', nilai: '$total'),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _KotakRingkas(
-                    label: 'Rata-rata per hari', nilai: '$rata'),
+                child:
+                    _KotakRingkas(label: 'Rata-rata per hari', nilai: '$rata'),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -758,10 +757,12 @@ class _BarisArtikel extends StatelessWidget {
                     const SizedBox(width: 18),
                     Expanded(flex: 5, child: judulTeks),
                     const SizedBox(width: 16),
-                    SizedBox(width: 150, child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: chip,
-                    )),
+                    SizedBox(
+                        width: 150,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: chip,
+                        )),
                     SizedBox(width: 100, child: jumlah),
                     const SizedBox(width: 12),
                     Expanded(flex: 2, child: batang),

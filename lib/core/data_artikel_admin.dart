@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'api_admin.dart';
 
-/// Satu artikel di Manajemen Artikel & Edukasi (data CONTOH).
+/// Satu artikel di Manajemen Artikel & Edukasi.
 class ArtikelKelola {
   final int id;
   final String judul;
@@ -31,9 +33,7 @@ class ArtikelKelola {
       );
 }
 
-/// Daftar artikel untuk halaman admin. Perubahan hanya tersimpan selama
-/// aplikasi terbuka (hilang kalau halaman di-refresh).
-/// Nanti diganti data asli dari database.
+/// Daftar artikel untuk halaman admin, diambil dari API.
 class StoreArtikelAdmin extends ChangeNotifier {
   StoreArtikelAdmin._();
   static final StoreArtikelAdmin instance = StoreArtikelAdmin._();
@@ -45,70 +45,31 @@ class StoreArtikelAdmin extends ChangeNotifier {
     'Relaksasi',
   ];
 
-  // Angka dasar sesuai desain: 48 terbit dan 3 draf. Daftar di bawah hanya
-  // memuat artikel terbaru (3 terbit + 2 draf dari angka itu).
-  static const int _dasarTerbit = 48;
-  static const int _dasarDraf = 3;
-  static const int _contohTerbit = 3;
-  static const int _contohDraf = 2;
-
-  int _idBerikut = 6;
-
-  final List<ArtikelKelola> _daftar = [
-    const ArtikelKelola(
-      id: 1,
-      judul: 'Mengapa jam tidur yang konsisten penting',
-      kategori: 'Kebiasaan',
-      terbit: true,
-      isi:
-          'Tubuh punya jam internal yang menyukai keteraturan. Tidur dan bangun pada jam yang sama, termasuk akhir pekan, membantu kantuk datang lebih mudah di malam hari.',
-    ),
-    const ArtikelKelola(
-      id: 2,
-      judul: 'Kafein dan tidur: kapan batas terbaik?',
-      kategori: 'Kafein',
-      terbit: true,
-      isi:
-          'Kafein bertahan di tubuh selama beberapa jam. Untuk kebanyakan orang, menghindarinya enam jam sebelum tidur membantu tidur lebih nyenyak.',
-    ),
-    const ArtikelKelola(
-      id: 3,
-      judul: 'Menyiapkan kamar yang nyaman untuk tidur',
-      kategori: 'Kamar',
-      terbit: true,
-      isi:
-          'Kamar yang gelap, sejuk, dan tenang membantu tubuh masuk ke fase tidur. Kurangi cahaya layar dan jauhkan sumber suara yang mengganggu.',
-    ),
-    const ArtikelKelola(
-      id: 4,
-      judul: 'Panduan pernapasan 4–7–8',
-      kategori: 'Relaksasi',
-      terbit: false,
-      isi:
-          'Langkah singkat pernapasan sebelum tidur: tarik napas empat hitungan, tahan tujuh hitungan, lalu embuskan perlahan delapan hitungan.',
-    ),
-    const ArtikelKelola(
-      id: 5,
-      judul: 'Layar dan kebiasaan sebelum tidur',
-      kategori: 'Kebiasaan',
-      terbit: false,
-      isi:
-          'Cahaya layar di malam hari dapat menunda rasa kantuk. Coba hentikan layar sekitar satu jam sebelum tidur dan ganti dengan kegiatan yang menenangkan.',
-    ),
-  ];
+  int _idSementara = 1000000;
+  List<ArtikelKelola> _daftar = [];
 
   List<ArtikelKelola> get semua => List.unmodifiable(_daftar);
+  int get jumlahTerbit => _daftar.where((a) => a.terbit).length;
+  int get jumlahDraf => _daftar.length - jumlahTerbit;
 
-  int get _terbitSekarang => _daftar.where((a) => a.terbit).length;
-  int get _drafSekarang => _daftar.length - _terbitSekarang;
+  Future<void> muat() async {
+    try {
+      final res = await ApiAdmin.get('/admin/artikel');
+      if (res.statusCode != 200) return;
+      final data = jsonDecode(res.body) as List;
+      _daftar = data
+          .map((j) => ArtikelKelola(
+                id: j['id'] as int,
+                judul: j['judul'] as String,
+                kategori: j['kategori'] as String,
+                isi: j['isi'] as String,
+                terbit: j['terbit'] as bool,
+              ))
+          .toList();
+      notifyListeners();
+    } catch (_) {}
+  }
 
-  /// Jumlah artikel terbit di seluruh sistem (angka dasar + perubahan di daftar).
-  int get jumlahTerbit => _dasarTerbit - _contohTerbit + _terbitSekarang;
-
-  /// Jumlah draf di seluruh sistem.
-  int get jumlahDraf => _dasarDraf - _contohDraf + _drafSekarang;
-
-  /// [status]: 'Semua', 'Terbit', atau 'Draf'.
   List<ArtikelKelola> cari({String status = 'Semua'}) {
     return _daftar.where((a) {
       if (status == 'Terbit') return a.terbit;
@@ -122,8 +83,6 @@ class StoreArtikelAdmin extends ChangeNotifier {
     return i < 0 ? null : _daftar[i];
   }
 
-  /// Tambah artikel baru (id null) atau perbarui yang sudah ada.
-  /// Artikel baru ditaruh paling atas. Mengembalikan artikel yang tersimpan.
   ArtikelKelola simpan({
     int? id,
     required String judul,
@@ -131,33 +90,58 @@ class StoreArtikelAdmin extends ChangeNotifier {
     required String isi,
     required bool terbit,
   }) {
-    if (id != null) {
-      final i = _daftar.indexWhere((a) => a.id == id);
-      if (i >= 0) {
-        _daftar[i] = _daftar[i].salinDengan(
-          judul: judul,
-          kategori: kategoriArtikel,
-          isi: isi,
-          terbit: terbit,
-        );
-        notifyListeners();
-        return _daftar[i];
-      }
+    final i = id == null ? -1 : _daftar.indexWhere((a) => a.id == id);
+    final ArtikelKelola hasil;
+    if (i >= 0) {
+      _daftar[i] = _daftar[i].salinDengan(
+        judul: judul,
+        kategori: kategoriArtikel,
+        isi: isi,
+        terbit: terbit,
+      );
+      hasil = _daftar[i];
+    } else {
+      hasil = ArtikelKelola(
+        id: _idSementara++,
+        judul: judul,
+        kategori: kategoriArtikel,
+        isi: isi,
+        terbit: terbit,
+      );
+      _daftar.insert(0, hasil);
     }
-    final baru = ArtikelKelola(
-      id: _idBerikut++,
-      judul: judul,
-      kategori: kategoriArtikel,
-      isi: isi,
-      terbit: terbit,
-    );
-    _daftar.insert(0, baru);
     notifyListeners();
-    return baru;
+    _kirimSimpan(i >= 0 ? id : null, judul, kategoriArtikel, isi, terbit);
+    return hasil;
+  }
+
+  Future<void> _kirimSimpan(int? id, String judul, String kategoriArtikel,
+      String isi, bool terbit) async {
+    try {
+      await ApiAdmin.kirim(
+        id == null ? 'POST' : 'PUT',
+        id == null ? '/admin/artikel' : '/admin/artikel/$id',
+        {
+          'judul': judul,
+          'kategori': kategoriArtikel,
+          'isi': isi,
+          'terbit': terbit,
+        },
+      );
+    } catch (_) {}
+    await muat();
   }
 
   void hapus(int id) {
     _daftar.removeWhere((a) => a.id == id);
     notifyListeners();
+    _kirimHapus(id);
+  }
+
+  Future<void> _kirimHapus(int id) async {
+    try {
+      await ApiAdmin.kirim('DELETE', '/admin/artikel/$id');
+    } catch (_) {}
+    await muat();
   }
 }

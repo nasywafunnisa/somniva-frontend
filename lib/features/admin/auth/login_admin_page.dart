@@ -8,6 +8,8 @@ import '../../../shared/logo_somniva.dart';
 import '../../../shared/tombol_somniva.dart';
 import '../shell_admin.dart';
 import '../widget/kepala_admin.dart';
+import '../../../core/api_admin.dart';
+import '../../../core/data_artikel_admin.dart';
 
 /// Login Admin (desain: Website UI Admin 01 Login Admin).
 /// Halaman terpisah dari login pengguna. Dibuka lewat alamat /admin.
@@ -32,14 +34,16 @@ class _LoginAdminPageState extends State<LoginAdminPage> {
     super.dispose();
   }
 
-  void _masuk() {
+  Future<void> _masuk() async {
     if (!_kunci.currentState!.validate()) return;
-    // Sementara belum ada server: dicek ke akun contoh di StoreAdmin.
-    // Nanti diganti dengan pengecekan ke PHP + MySQL.
-    if (!StoreAdmin.instance.cekMasuk(_email.text, _sandi.text)) {
-      setState(() => _galat = 'Email atau kata sandi admin salah.');
+    final galat = await ApiAdmin.masuk(_email.text, _sandi.text);
+    if (!mounted) return;
+    if (galat != null) {
+      setState(() => _galat = galat);
       return;
     }
+    StorePenggunaAdmin.instance.muat();
+    StoreArtikelAdmin.instance.muat();
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const ShellAdmin()),
       (route) => false,

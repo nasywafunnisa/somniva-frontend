@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'api_admin.dart';
 
 /// Akun dan pengaturan admin.
 /// Sementara belum ada server: akun admin berupa akun contoh.
@@ -167,78 +169,30 @@ class StorePenggunaAdmin extends ChangeNotifier {
   StorePenggunaAdmin._();
   static final StorePenggunaAdmin instance = StorePenggunaAdmin._();
 
-  final List<AkunPengguna> _daftar = [
-    AkunPengguna(
-        id: 1,
-        nama: 'Sari Wulandari',
-        email: 'sari@email.com',
-        daftar: DateTime(2026, 10, 12),
-        hariLaluMasuk: 0,
-        aktif: true),
-    AkunPengguna(
-        id: 2,
-        nama: 'Budi Santoso',
-        email: 'budi.s@email.com',
-        daftar: DateTime(2026, 10, 3),
-        hariLaluMasuk: 1,
-        aktif: true),
-    AkunPengguna(
-        id: 3,
-        nama: 'Dewi Anggraini',
-        email: 'dewi.a@email.com',
-        daftar: DateTime(2026, 9, 28),
-        hariLaluMasuk: 0,
-        aktif: true),
-    AkunPengguna(
-        id: 4,
-        nama: 'Rizky Pratama',
-        email: 'rizky.p@email.com',
-        daftar: DateTime(2026, 9, 19),
-        hariLaluMasuk: 41,
-        aktif: false),
-    AkunPengguna(
-        id: 5,
-        nama: 'Putri Maharani',
-        email: 'putri.m@email.com',
-        daftar: DateTime(2026, 9, 7),
-        hariLaluMasuk: 2,
-        aktif: true),
-    AkunPengguna(
-        id: 6,
-        nama: 'Andi Firmansyah',
-        email: 'andi.f@email.com',
-        daftar: DateTime(2026, 9, 2),
-        hariLaluMasuk: 3,
-        aktif: true),
-    AkunPengguna(
-        id: 7,
-        nama: 'Maya Lestari',
-        email: 'maya.l@email.com',
-        daftar: DateTime(2026, 8, 21),
-        hariLaluMasuk: 5,
-        aktif: true),
-    AkunPengguna(
-        id: 8,
-        nama: 'Fajar Nugroho',
-        email: 'fajar.n@email.com',
-        daftar: DateTime(2026, 8, 9),
-        hariLaluMasuk: 63,
-        aktif: false),
-    AkunPengguna(
-        id: 9,
-        nama: 'Citra Ayu',
-        email: 'citra.a@email.com',
-        daftar: DateTime(2026, 7, 30),
-        hariLaluMasuk: 1,
-        aktif: true),
-    AkunPengguna(
-        id: 10,
-        nama: 'Hendra Wijaya',
-        email: 'hendra.w@email.com',
-        daftar: DateTime(2026, 7, 14),
-        hariLaluMasuk: 9,
-        aktif: true),
-  ];
+  List<AkunPengguna> _daftar = [];
+
+  Future<void> muat() async {
+    try {
+      final res = await ApiAdmin.get('/admin/pengguna');
+      if (res.statusCode != 200) return;
+      final data = jsonDecode(res.body)['data'] as List;
+      _daftar = data.map((j) {
+        final daftar = DateTime.parse(j['daftar'] as String);
+        final terakhir = j['terakhir_masuk'] != null
+            ? DateTime.parse(j['terakhir_masuk'] as String)
+            : daftar;
+        return AkunPengguna(
+          id: j['id'] as int,
+          nama: j['nama'] as String,
+          email: j['email'] as String,
+          daftar: daftar,
+          hariLaluMasuk: DateTime.now().difference(terakhir).inDays,
+          aktif: j['aktif'] as bool,
+        );
+      }).toList();
+      notifyListeners();
+    } catch (_) {}
+  }
 
   List<AkunPengguna> get semua => List.unmodifiable(_daftar);
 
@@ -255,10 +209,21 @@ class StorePenggunaAdmin extends ChangeNotifier {
     }).toList();
   }
 
-  void ubahStatus(int id, bool aktif) {
+    void ubahStatus(int id, bool aktif) {
     final i = _daftar.indexWhere((a) => a.id == id);
     if (i < 0) return;
     _daftar[i] = _daftar[i].salinDengan(aktif: aktif);
     notifyListeners();
+    _kirimStatus(id, aktif);
+  }
+
+  Future<void> _kirimStatus(int id, bool aktif) async {
+    try {
+      final r = await ApiAdmin.kirim(
+          'PATCH', '/admin/pengguna/$id/status', {'aktif': aktif});
+      if (r.statusCode != 200) await muat();
+    } catch (_) {
+      await muat();
+    }
   }
 }
