@@ -3,6 +3,17 @@ import '../../core/app_colors.dart';
 import '../../core/store_program.dart';
 import '../../shared/kartu_somniva.dart';
 
+/// Tampilkan pesan kalau penyimpanan ke server gagal (galat != null).
+void pesanProgram(BuildContext context, String? galat) {
+  if (galat == null || !context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      behavior: SnackBarBehavior.floating,
+      content: Text('Belum tersimpan. $galat'),
+    ),
+  );
+}
+
 /// Kartu "Hari N · Judul" berisi tiga tugas dengan kotak centang.
 class KartuTugas extends StatelessWidget {
   final int hari;
@@ -65,7 +76,12 @@ class KartuTugas extends StatelessWidget {
               teks: r.tugas[i],
               dicentang: store.dicentang(hari, i),
               pudar: terkunci,
-              onTap: bisaUbah ? () => store.ubahCentang(hari, i) : null,
+              onTap: bisaUbah
+                  ? () async {
+                      final galat = await store.ubahCentang(hari, i);
+                      if (context.mounted) pesanProgram(context, galat);
+                    }
+                  : null,
             ),
           ],
           if (terkunci) ...[

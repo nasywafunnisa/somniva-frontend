@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../shared/logo_somniva.dart';
-import '../../shared/tombol_somniva.dart';
 import 'auth_web_shell.dart';
-import 'dialog_google.dart';
 import 'form_login.dart';
 import 'register_page.dart';
 
@@ -24,8 +22,6 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  static void _google(BuildContext context) => masukDenganGoogle(context);
-
   /// Isi sisi "Masuk" untuk tampilan web. Dipakai juga oleh RegisterPage,
   /// karena kedua form ada di kerangka yang sama.
   static IsiAuth isiWeb(BuildContext context) {
@@ -38,11 +34,6 @@ class LoginPage extends StatelessWidget {
         penutup: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 14),
-            TombolGaris(
-              teks: 'Lanjutkan dengan Google',
-              onTap: () => _google(context),
-            ),
             const SizedBox(height: 14),
             const Text(
               'Skor dan rekomendasi bersifat edukatif, bukan diagnosis medis.',
@@ -133,19 +124,7 @@ class LoginPage extends StatelessWidget {
                               FormLogin(
                                 tampilIngatSaya: false,
                                 garisBawah: false,
-                                penutup: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    const SizedBox(height: 16),
-                                    const _PemisahAtau(),
-                                    const SizedBox(height: 16),
-                                    TombolGaris(
-                                      teks: 'Lanjutkan dengan Google',
-                                      onTap: () => _google(context),
-                                    ),
-                                  ],
-                                ),
+                                penutup: const SizedBox.shrink(),
                               ),
                             ],
                           ),
@@ -186,34 +165,6 @@ class LoginPage extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _PemisahAtau extends StatelessWidget {
-  const _PemisahAtau();
-
-  @override
-  Widget build(BuildContext context) {
-    const garis = Expanded(
-      child: Divider(color: AppColors.hijauPastel, thickness: 1.2, height: 1),
-    );
-    return const Row(
-      children: [
-        garis,
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14),
-          child: Text(
-            'atau',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: AppColors.teksSekunder,
-            ),
-          ),
-        ),
-        garis,
-      ],
     );
   }
 }

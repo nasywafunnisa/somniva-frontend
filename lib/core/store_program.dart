@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'servis_auth.dart';
 
 /// Rencana satu hari dalam Program 14 Hari.
 class RencanaHari {
@@ -8,7 +9,7 @@ class RencanaHari {
 }
 
 /// Status Program 14 Hari: hari ke berapa, dan tugas mana yang sudah dicentang.
-/// Disimpan di memori saja (hilang kalau halaman di-refresh).
+/// Disimpan di server (API Laravel) per pengguna.
 class StoreProgram extends ChangeNotifier {
   StoreProgram._();
   static final StoreProgram instance = StoreProgram._();
@@ -95,18 +96,54 @@ class StoreProgram extends ChangeNotifier {
     return DateTime(n.year, n.month, n.day);
   }
 
-  /// Program dianggap dimulai 4 hari lalu (data contoh), jadi hari ini Hari 5.
-  DateTime _mulai = _hariIni().subtract(const Duration(days: 4));
+  /// Tanggal mulai program. Sebelum data dari server tiba: hari ini (Hari 1).
+  DateTime _mulai = _hariIni();
 
   /// Tugas yang sudah dicentang: nomor hari -> nomor tugas (0 sampai 2).
-  /// Hari 1 sampai 4 sudah selesai (contoh), Hari 5 baru tugas pertama.
-  final Map<int, Set<int>> _centang = {
-    1: {0, 1, 2},
-    2: {0, 1, 2},
-    3: {0, 1, 2},
-    4: {0, 1, 2},
-    5: {0},
-  };
+  Map<int, Set<int>> _centang = {};
+
+  static String _tanggalTeks(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Pakai isi "data" dari jawaban server.
+  void _terapkan(dynamic data) {
+    if (data is! Map) return;
+    final t = DateTime.tryParse('${data['mulai']}');
+    if (t != null) _mulai = DateTime(t.year, t.month, t.day);
+    final baru = <int, Set<int>>{};
+    final c = data['centang'];
+    if (c is Map) {
+      c.forEach((k, v) {
+        final hari = int.tryParse('$k');
+        if (hari == null || v is! List) return;
+        final set = <int>{};
+        for (final x in v) {
+          final n = x is int ? x : int.tryParse('$x');
+          if (n != null && n >= 0 && n <= 2) set.add(n);
+        }
+        if (set.isNotEmpty) baru[hari] = set;
+      });
+    }
+    _centang = baru;
+  }
+
+  /// Ambil status program dari server.
+  Future<void> muat() async {
+    try {
+      final d = await ServisAuth.instance.panggilAuth('GET', '/program');
+      _terapkan(d['data']);
+      notifyListeners();
+    } on GalatAuth {
+      // Biarkan tampilan awal (Hari 1); dicoba lagi saat masuk berikutnya.
+    }
+  }
+
+  /// Kosongkan data di aplikasi saja (dipakai saat keluar / ganti akun).
+  void bersihkan() {
+    _mulai = _hariIni();
+    _centang = {};
+    notifyListeners();
+  }
 
   /// Hari program hari ini (1 sampai 14), mengikuti tanggal.
   int get hariAktif {
@@ -126,26 +163,66 @@ class StoreProgram extends ChangeNotifier {
   /// Persen berdasarkan hari berjalan (Hari 5 dari 14 = 36%).
   int get persen => (hariAktif / total * 100).round();
 
-  /// Hanya tugas di hari ini yang bisa dicentang.
-  void ubahCentang(int hari, int tugas) {
-    if (hari != hariAktif) return;
+  /// Hanya tugas di hari ini yang bisa dicentang. Tampil langsung, lalu
+  /// dikirim ke server; kalau gagal, dikembalikan.
+  /// null = berhasil, selain itu pesan galat.
+  Future<String?> ubahCentang(int hari, int tugas) async {
+    if (hari != hariAktif) return null;
     final set = _centang.putIfAbsent(hari, () => <int>{});
-    if (!set.add(tugas)) set.remove(tugas);
+    final sebelumnya = set.contains(tugas);
+    if (sebelumnya) {
+      set.remove(tugas);
+    } else {
+      set.add(tugas);
+    }
     notifyListeners();
+    try {
+      await ServisAuth.instance.panggilAuth('PUT', '/program/centang', isi: {
+        'hari': hari,
+        'tugas': tugas,
+        'dicentang': !sebelumnya,
+      });
+      return null;
+    } on GalatAuth catch (e) {
+      final s2 = _centang.putIfAbsent(hari, () => <int>{});
+      if (sebelumnya) {
+        s2.add(tugas);
+      } else {
+        s2.remove(tugas);
+      }
+      notifyListeners();
+      return e.pesan;
+    }
   }
 
   /// Mulai program dari Hari 1 lagi (semua centang dihapus).
-  void mulaiUlang() {
-    _mulai = _hariIni();
-    _centang.clear();
-    notifyListeners();
+  /// null = berhasil, selain itu pesan galat.
+  Future<String?> mulaiUlang() async {
+    try {
+      final d = await ServisAuth.instance.panggilAuth(
+        'POST',
+        '/program/mulai',
+        isi: {'tanggal': _tanggalTeks(_hariIni())},
+      );
+      _terapkan(d['data']);
+      notifyListeners();
+      return null;
+    } on GalatAuth catch (e) {
+      return e.pesan;
+    }
   }
 
   /// KHUSUS DEMO: maju satu hari supaya hari berikutnya bisa diperlihatkan.
-  void majuSatuHariDemo() {
-    if (hariAktif >= total) return;
-    _centang[hariAktif] = {0, 1, 2}; // demo: hari yang ditinggalkan dianggap selesai
-    _mulai = _mulai.subtract(const Duration(days: 1));
-    notifyListeners();
+  /// Hanya berjalan di server mode lokal. null = berhasil.
+  Future<String?> majuSatuHariDemo() async {
+    if (hariAktif >= total) return null;
+    try {
+      final d = await ServisAuth.instance.panggilAuth('POST', '/program/maju-demo');
+      _terapkan(d['data']);
+      notifyListeners();
+      return null;
+    } on GalatAuth catch (e) {
+      return e.pesan;
+    }
   }
 }

@@ -13,6 +13,7 @@ import '../pengingat/pengingat_page.dart';
 import 'bagian_profil.dart';
 import '../tampilan/tampilan_page.dart';
 import 'privasi_page.dart';
+import '../../shared/dialog_konfirmasi.dart';
 
 /// Tab Profil untuk HP (desain: Mobile App UI 20), tampil di dalam ShellMobile.
 class ProfilTab extends StatelessWidget {
@@ -22,7 +23,16 @@ class ProfilTab extends StatelessWidget {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => halaman));
   }
 
+  /// Keluar dari akun setelah pengguna mengonfirmasi.
   Future<void> _keluar(BuildContext context) async {
+    final ya = await tampilkanKonfirmasi(
+      context,
+      judul: 'Keluar dari akun?',
+      isi:
+          'Kamu akan kembali ke halaman masuk. Datamu tetap tersimpan dan bisa dilihat lagi setelah masuk.',
+      tombol: 'Keluar',
+    );
+    if (!ya || !context.mounted) return;
     final nav = Navigator.of(context);
     await ServisAuth.instance.keluar();
     nav.pushAndRemoveUntil(
@@ -105,7 +115,8 @@ class ProfilTab extends StatelessWidget {
                           minute: p.bangunMenit % 60)),
                       'Jam bangun',
                     ),
-                    _angka('Hari ${StoreProgram.instance.hariAktif}', 'Program'),
+                    _angka(
+                        'Hari ${StoreProgram.instance.hariAktif}', 'Program'),
                   ],
                 ),
               ),

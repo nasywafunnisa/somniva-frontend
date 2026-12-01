@@ -16,7 +16,7 @@ class FormLogin extends StatefulWidget {
   /// Web: "Lupa kata sandi?" bergaris bawah.
   final bool garisBawah;
 
-  /// Widget di bawah tombol Masuk (tombol Google, dll).
+  /// Widget di bawah tombol Masuk (catatan kaki, dll).
   final Widget penutup;
 
   const FormLogin({

@@ -16,6 +16,7 @@ import '../rekomendasi/rekomendasi_web.dart';
 import '../program/program_web.dart';
 import '../analisis/score_debt_web.dart';
 import 'dashboard_web.dart';
+import '../../shared/dialog_konfirmasi.dart';
 
 class _MenuWeb {
   final String nama;
@@ -73,7 +74,16 @@ class _ShellWebState extends State<ShellWeb> {
     _MenuWeb('Profil & Privasi', Icons.shield_outlined),
   ];
 
+  /// Keluar dari akun setelah pengguna mengonfirmasi.
   Future<void> _keluar() async {
+    final ya = await tampilkanKonfirmasi(
+      context,
+      judul: 'Keluar dari akun?',
+      isi:
+          'Kamu akan kembali ke halaman masuk. Datamu tetap tersimpan dan bisa dilihat lagi setelah masuk.',
+      tombol: 'Keluar',
+    );
+    if (!ya || !mounted) return;
     await ServisAuth.instance.keluar();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
@@ -254,9 +264,7 @@ class _ShellWebState extends State<ShellWeb> {
     final isi = Material(
       // Jangan pakai Colors.transparent: saat berganti menu warnanya ikut
       // beranimasi lewat hitam. Pakai hijau yang sama dengan alpha 0.
-      color: aktif
-          ? AppColors.hijauPastel
-          : AppColors.hijauPastel.withAlpha(0),
+      color: aktif ? AppColors.hijauPastel : AppColors.hijauPastel.withAlpha(0),
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -288,37 +296,38 @@ class _ShellWebState extends State<ShellWeb> {
                 // Ikon selalu di posisi yang sama (tengah saat ramping),
                 // dan isi menu berada di tengah tinggi kotak.
                 child: Padding(
-                padding: const EdgeInsets.only(left: 19),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(
-                      m.ikon,
-                      size: 21,
-                      color:
-                          aktif ? AppColors.hijauGelap : AppColors.teksSekunder,
-                    ),
-                    if (teks) ...[
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          m.nama,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight:
-                                aktif ? FontWeight.w700 : FontWeight.w500,
-                            color: aktif
-                                ? AppColors.hijauGelap
-                                : AppColors.teksSekunder,
+                  padding: const EdgeInsets.only(left: 19),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(
+                        m.ikon,
+                        size: 21,
+                        color: aktif
+                            ? AppColors.hijauGelap
+                            : AppColors.teksSekunder,
+                      ),
+                      if (teks) ...[
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            m.nama,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight:
+                                  aktif ? FontWeight.w700 : FontWeight.w500,
+                              color: aktif
+                                  ? AppColors.hijauGelap
+                                  : AppColors.teksSekunder,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
+                  ),
                 ),
               ),
             ],

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'store_profil.dart';
+import 'store_program.dart';
 import 'store_tidur.dart';
 
 /// Kesalahan dari server atau jaringan, dengan pesan yang siap ditampilkan.
@@ -18,7 +19,6 @@ class GalatAuth implements Exception {
 
 /// Layanan autentikasi: memanggil API Laravel (somniva-api).
 /// Daftar, masuk, keluar, dan lupa kata sandi (kode 6 digit).
-/// "Masuk dengan Google" masih simulasi (belum ada API-nya).
 class ServisAuth {
   ServisAuth._();
   static final ServisAuth instance = ServisAuth._();
@@ -173,6 +173,8 @@ class ServisAuth {
     StoreTidur.instance.bersihkan();
     StoreTidur.instance.muat();
     StoreProfil.instance.muatIzin();
+    StoreProgram.instance.bersihkan();
+    StoreProgram.instance.muat();
   }
 
   // ---------------------------------------------------------------------
@@ -254,6 +256,7 @@ class ServisAuth {
         }
         StoreTidur.instance.muat();
         StoreProfil.instance.muatIzin();
+        StoreProgram.instance.muat();
         return true;
       }
       if (r.statusCode == 401) await _simpanToken(null);
@@ -301,6 +304,7 @@ class ServisAuth {
     await _simpanToken(null);
     StoreTidur.instance.bersihkan();
     StoreProfil.instance.reset();
+    StoreProgram.instance.bersihkan();
   }
 
   /// Hapus akun beserta semua datanya di server. null = berhasil,
@@ -314,6 +318,7 @@ class ServisAuth {
     await _simpanToken(null);
     StoreTidur.instance.bersihkan();
     StoreProfil.instance.reset();
+    StoreProgram.instance.bersihkan();
     return null;
   }
 
@@ -349,15 +354,5 @@ class ServisAuth {
       'password': sandi,
     });
     if (r.statusCode != 200) throw _galat(r);
-  }
-
-  // ---------------------------------------------------------------------
-  // Google (masih simulasi)
-  // ---------------------------------------------------------------------
-
-  /// Masuk dengan Google (SIMULASI). Nanti: login Google sungguhan lalu
-  /// verifikasi token di server.
-  Future<void> masukGoogle(String email) async {
-    await Future<void>.delayed(const Duration(milliseconds: 700));
   }
 }

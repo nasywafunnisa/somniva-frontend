@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
+import '../core/store_tema.dart';
+import 'warna_galat.dart';
 
 /// Kolom isian dengan label di atasnya (gaya desain Somniva).
 class KolomTeks extends StatelessWidget {
@@ -35,6 +37,14 @@ class KolomTeks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Dengarkan pergantian tema supaya warna galat ikut berubah.
+    return ListenableBuilder(
+      listenable: StoreTema.instance,
+      builder: (context, _) => _isi(context),
+    );
+  }
+
+  Widget _isi(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -73,12 +83,12 @@ class KolomTeks extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
             enabledBorder: _garis(AppColors.hijauPastel),
             focusedBorder: _garis(AppColors.hijauSedang, 1.6),
-            errorBorder: _garis(const Color(0xFFB3563F)),
-            focusedErrorBorder: _garis(const Color(0xFFB3563F), 1.6),
-            errorStyle: const TextStyle(
+            errorBorder: _garis(WarnaGalat.dari(context)),
+            focusedErrorBorder: _garis(WarnaGalat.dari(context), 1.6),
+            errorStyle: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w500,
-              color: Color(0xFFB3563F),
+              color: WarnaGalat.dari(context),
             ),
           ),
         ),

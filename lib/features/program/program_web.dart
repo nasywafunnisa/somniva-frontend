@@ -7,6 +7,7 @@ import 'grafik_skor_program.dart';
 import 'grid_hari.dart';
 import 'tahapan_program.dart';
 import 'kartu_tugas.dart';
+import '../../shared/dialog_konfirmasi.dart';
 
 /// Program 14 Hari untuk WEB (desain: Website UI 08).
 class ProgramWeb extends StatefulWidget {
@@ -98,8 +99,18 @@ class _ProgramWebState extends State<ProgramWeb> {
           height: 52,
           child: OutlinedButton(
             onPressed: akhir
-                ? () {
-                    store.mulaiUlang();
+                ? () async {
+                    final ya = await tampilkanKonfirmasi(
+                      context,
+                      judul: 'Mulai ulang program?',
+                      isi:
+                          'Program kembali ke Hari 1 dan semua centang tugasmu dikosongkan. Tindakan ini tidak bisa dibatalkan.',
+                      tombol: 'Mulai ulang',
+                    );
+                    if (!ya || !context.mounted) return;
+                    final galat = await store.mulaiUlang();
+                    if (!context.mounted) return;
+                    pesanProgram(context, galat);
                     setState(() => _pilih = null);
                   }
                 : () {
@@ -131,8 +142,10 @@ class _ProgramWebState extends State<ProgramWeb> {
           child: TextButton(
             onPressed: store.hariAktif >= StoreProgram.total
                 ? null
-                : () {
-                    store.majuSatuHariDemo();
+                : () async {
+                    final galat = await store.majuSatuHariDemo();
+                    if (!context.mounted) return;
+                    pesanProgram(context, galat);
                     setState(() => _pilih = null);
                   },
             child: const Text(

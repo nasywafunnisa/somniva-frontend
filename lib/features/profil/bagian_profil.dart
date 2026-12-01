@@ -11,6 +11,7 @@ import '../../shared/saklar_somniva.dart';
 import '../../shared/util.dart';
 import '../auth/login_page.dart';
 import '../ekspor/bagian_ekspor.dart';
+import '../../shared/dialog_konfirmasi.dart';
 
 void _pesan(BuildContext context, String teks) {
   ScaffoldMessenger.of(context).showSnackBar(
@@ -249,13 +250,19 @@ class DaftarIzinData extends StatelessWidget {
         final p = StoreProfil.instance;
         return Column(
           children: [
-            _baris('Simpan riwayat tidur', 'Dipakai untuk grafik dan skor',
+            _baris(
+                'Simpan riwayat tidur',
+                'Dipakai untuk grafik dan skor',
                 p.simpanRiwayat,
                 (v) => ubahIzinData(context, simpanRiwayat: v)),
-            _baris('Analisis korelasi', 'Hubungan kebiasaan dan skor',
+            _baris(
+                'Analisis korelasi',
+                'Hubungan kebiasaan dan skor',
                 p.analisisKorelasi,
                 (v) => ubahIzinData(context, analisisKorelasi: v)),
-            _baris('Rekomendasi pribadi', 'Waktu tidur dan program',
+            _baris(
+                'Rekomendasi pribadi',
+                'Waktu tidur dan program',
                 p.rekomendasiPribadi,
                 (v) => ubahIzinData(context, rekomendasiPribadi: v)),
           ],
@@ -332,65 +339,6 @@ class TombolHapusAkun extends StatelessWidget {
 class AksiPrivasi {
   AksiPrivasi._();
 
-  static Future<bool> _konfirmasi(
-    BuildContext context, {
-    required String judul,
-    required String isi,
-    required String tombol,
-  }) async {
-    final ya = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(
-          judul,
-          style: const TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-            color: AppColors.hijauGelap,
-          ),
-        ),
-        content: Text(
-          isi,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            height: 1.45,
-            color: AppColors.teksSekunder,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal',
-                style: TextStyle(
-                    fontWeight: FontWeight.w700, color: AppColors.hijauGelap)),
-          ),
-          // Tombol hapus: terisi hijau tua + teks putih (sama dengan tombol
-          // utama lain), jadi tetap jelas di mode terang maupun gelap.
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.hijauTua,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-              ),
-            ),
-            child: Text(
-              tombol,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
-      ),
-    );
-    return ya ?? false;
-  }
-
   /// "Unduh data saya" = PDF berisi semua bagian untuk 30 hari terakhir.
   static Future<void> unduhData(BuildContext context) {
     return AksiEkspor.unduh(
@@ -398,7 +346,7 @@ class AksiPrivasi {
   }
 
   static Future<void> hapusRiwayat(BuildContext context) async {
-    final ya = await _konfirmasi(
+    final ya = await tampilkanKonfirmasi(
       context,
       judul: 'Hapus riwayat tidur?',
       isi:
@@ -408,12 +356,15 @@ class AksiPrivasi {
     if (!ya || !context.mounted) return;
     final galat = await StoreTidur.instance.hapusRiwayat();
     if (!context.mounted) return;
-    _pesan(context,
-        galat == null ? 'Catatan jurnalmu sudah dihapus.' : 'Belum bisa menghapus. $galat');
+    _pesan(
+        context,
+        galat == null
+            ? 'Catatan jurnalmu sudah dihapus.'
+            : 'Belum bisa menghapus. $galat');
   }
 
   static Future<void> hapusAkun(BuildContext context) async {
-    final ya = await _konfirmasi(
+    final ya = await tampilkanKonfirmasi(
       context,
       judul: 'Hapus akun & semua data?',
       isi:

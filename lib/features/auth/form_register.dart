@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/servis_auth.dart';
+import '../../core/store_tema.dart';
 import '../../core/validator.dart';
 import '../../shared/kolom_teks_somniva.dart';
 import '../../shared/tombol_somniva.dart';
+import '../../shared/warna_galat.dart';
 import '../beranda/beranda_page.dart';
 
 /// Isian Registrasi: nama, email, kata sandi, target tidur, persetujuan.
@@ -145,6 +147,13 @@ class _FormRegisterState extends State<FormRegister> {
         ? 'Saya setuju data tidur saya diproses sesuai Kebijakan Privasi. Data tidak dipakai untuk diagnosis.'
         : 'Saya setuju data tidur saya diproses sesuai Kebijakan Privasi.';
 
+    return ListenableBuilder(
+      listenable: StoreTema.instance,
+      builder: (context, _) => _persetujuanIsi(context, teks),
+    );
+  }
+
+  Widget _persetujuanIsi(BuildContext context, String teks) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -169,7 +178,7 @@ class _FormRegisterState extends State<FormRegister> {
                   activeColor: AppColors.hijauTua,
                   side: BorderSide(
                     color: _setujuError
-                        ? const Color(0xFFB3563F)
+                        ? WarnaGalat.dari(context)
                         : AppColors.hijauSedang,
                     width: 1.4,
                   ),
@@ -194,14 +203,14 @@ class _FormRegisterState extends State<FormRegister> {
           ),
         ),
         if (_setujuError)
-          const Padding(
-            padding: EdgeInsets.only(top: 6, left: 36),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 36),
             child: Text(
-              'Centang persetujuan untuk melanjutkan',
+              '! Centang persetujuan untuk melanjutkan',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFFB3563F),
+                color: WarnaGalat.dari(context),
               ),
             ),
           ),

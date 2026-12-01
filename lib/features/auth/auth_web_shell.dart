@@ -698,48 +698,50 @@ class AuthHeaderMelengkung extends StatelessWidget {
         child: Stack(
           children: [
             const Positioned.fill(child: CustomPaint(painter: _HiasanHeader())),
+            // Logo di tengah (area yang terlihat, di atas lengkungan bawah).
             Padding(
-              padding: EdgeInsets.fromLTRB(22, atas + 14, 22, 30),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (onKembali != null)
-                    Material(
-                      color: AppColors.hijauPastel.withAlpha(48),
-                      borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: onKembali,
-                        child: const SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 16,
-                            color: AppColors.krimTerang,
-                          ),
-                        ),
+              padding: const EdgeInsets.only(bottom: 4),
+              child: const Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.nightlight_round,
+                        size: 24, color: AppColors.krimTerang),
+                    SizedBox(width: 10),
+                    Text(
+                      'Somniva',
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.krimTerang,
                       ),
                     ),
-                  const Spacer(),
-                  const Row(
-                    children: [
-                      Icon(Icons.nightlight_round,
-                          size: 24, color: AppColors.krimTerang),
-                      SizedBox(width: 10),
-                      Text(
-                        'Somniva',
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.krimTerang,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+            if (onKembali != null)
+              Positioned(
+                left: 22,
+                top: atas + 14,
+                child: Material(
+                  color: AppColors.hijauPastel.withAlpha(48),
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: onKembali,
+                    child: const SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 16,
+                        color: AppColors.krimTerang,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

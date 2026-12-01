@@ -77,8 +77,10 @@ class _ProgramMobileState extends State<ProgramMobile> {
                   child: TextButton(
                     onPressed: store.hariAktif >= StoreProgram.total
                         ? null
-                        : () {
-                            store.majuSatuHariDemo();
+                        : () async {
+                            final galat = await store.majuSatuHariDemo();
+                            if (!context.mounted) return;
+                            pesanProgram(context, galat);
                             setState(() => _pilih = null);
                           },
                     child: const Text(
