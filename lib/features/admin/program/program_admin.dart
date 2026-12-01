@@ -195,6 +195,9 @@ class _ProgramAdminState extends State<ProgramAdmin> {
       listenable: StoreProgramAdmin.instance,
       builder: (context, _) {
         final semua = StoreProgramAdmin.instance.semua;
+        if (_idTerpilih == null && semua.isNotEmpty) {
+          _idTerpilih = semua.first.id;
+        }
         final terpilih = _idTerpilih == null
             ? null
             : StoreProgramAdmin.instance.ambil(_idTerpilih!);
