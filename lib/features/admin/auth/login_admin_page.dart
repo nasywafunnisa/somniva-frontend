@@ -10,6 +10,7 @@ import '../shell_admin.dart';
 import '../widget/kepala_admin.dart';
 import '../../../core/api_admin.dart';
 import '../../../core/data_artikel_admin.dart';
+import '../../../core/data_program_admin.dart';
 
 /// Login Admin (desain: Website UI Admin 01 Login Admin).
 /// Halaman terpisah dari login pengguna. Dibuka lewat alamat /admin.
@@ -44,6 +45,7 @@ class _LoginAdminPageState extends State<LoginAdminPage> {
     }
     StorePenggunaAdmin.instance.muat();
     StoreArtikelAdmin.instance.muat();
+    StoreProgramAdmin.instance.muat();
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const ShellAdmin()),
       (route) => false,

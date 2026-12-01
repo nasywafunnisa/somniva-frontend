@@ -53,7 +53,12 @@ class _ProgramAdminState extends State<ProgramAdmin> {
       ),
     );
     if (hasil == null || hasil.teks == null || !mounted) return;
-    final baru = StoreProgramAdmin.instance.buat(hasil.teks!);
+    final baru = await StoreProgramAdmin.instance.buat(hasil.teks!);
+    if (!mounted) return;
+    if (baru == null) {
+      _pesan('Gagal membuat program. Coba lagi.');
+      return;
+    }
     setState(() => _idTerpilih = baru.id);
     _pesan('Program dibuat sebagai draf. Tambahkan tugas hariannya.');
   }
@@ -140,7 +145,8 @@ class _ProgramAdminState extends State<ProgramAdmin> {
 
   Future<void> _tambahTugas(ProgramKelola p) async {
     if (p.tugas.length >= StoreProgramAdmin.maksTugas) {
-      _pesan('Satu program maksimal ${StoreProgramAdmin.maksTugas} tugas harian.');
+      _pesan(
+          'Satu program maksimal ${StoreProgramAdmin.maksTugas} tugas harian.');
       return;
     }
     final hasil = await showDialog<_HasilDialog>(
@@ -189,8 +195,9 @@ class _ProgramAdminState extends State<ProgramAdmin> {
       listenable: StoreProgramAdmin.instance,
       builder: (context, _) {
         final semua = StoreProgramAdmin.instance.semua;
-        final terpilih =
-            _idTerpilih == null ? null : StoreProgramAdmin.instance.ambil(_idTerpilih!);
+        final terpilih = _idTerpilih == null
+            ? null
+            : StoreProgramAdmin.instance.ambil(_idTerpilih!);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,7 +299,8 @@ class _ProgramAdminState extends State<ProgramAdmin> {
         border: Border(top: BorderSide(color: _garis)),
       ),
       child: Material(
-        color: dipilih ? AppColors.hijauPastel.withAlpha(60) : Colors.transparent,
+        color:
+            dipilih ? AppColors.hijauPastel.withAlpha(60) : Colors.transparent,
         child: InkWell(
           onTap: () => setState(() => _idTerpilih = p.id),
           child: Padding(
@@ -366,10 +374,8 @@ class _ProgramAdminState extends State<ProgramAdmin> {
         }
       },
       itemBuilder: (_) => [
-        if (p.status != StatusProgram.aktif)
-          _itemMenu('aktif', 'Aktifkan'),
-        if (p.status != StatusProgram.draf)
-          _itemMenu('draf', 'Jadikan draf'),
+        if (p.status != StatusProgram.aktif) _itemMenu('aktif', 'Aktifkan'),
+        if (p.status != StatusProgram.draf) _itemMenu('draf', 'Jadikan draf'),
         if (p.status != StatusProgram.nonaktif)
           _itemMenu('nonaktif', 'Nonaktifkan'),
         _itemMenu('nama', 'Ubah nama'),
@@ -642,7 +648,8 @@ class _DialogTeksState extends State<_DialogTeks> {
           TextButton(
             onPressed: () =>
                 Navigator.of(context).pop(const _HasilDialog.hapus()),
-            style: TextButton.styleFrom(foregroundColor: const Color(0xFF8A5A36)),
+            style:
+                TextButton.styleFrom(foregroundColor: const Color(0xFF8A5A36)),
             child: Text(
               widget.tombolHapus!,
               style: const TextStyle(fontWeight: FontWeight.w700),

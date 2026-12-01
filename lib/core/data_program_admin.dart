@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'api_admin.dart';
 
 enum StatusProgram { aktif, draf, nonaktif }
 
@@ -61,71 +63,42 @@ class StoreProgramAdmin extends ChangeNotifier {
 
   static const int maksTugas = 30;
 
-  static List<TugasProgram> _susun(List<String> teks) => [
-        for (var i = 0; i < teks.length; i++) TugasProgram(i + 1, teks[i]),
-      ];
-
-  int _idBerikut = 4;
-
-  late final List<ProgramKelola> _daftar = [
-    ProgramKelola(
-      id: 1,
-      nama: 'Program 14 Hari Dasar',
-      status: StatusProgram.aktif,
-      peserta: 1204,
-      tugas: _susun(const [
-        'Catat jam tidur dan bangun',
-        'Tetapkan jam bangun tetap',
-        'Batasi kafein setelah 15:00',
-        'Redupkan lampu 30 menit sebelum tidur',
-        'Rutinitas tenang sebelum tidur',
-        'Jalan kaki atau peregangan ringan',
-        'Tinjau Sleep Score minggu pertama',
-        'Atur jadwal bangun di akhir pekan',
-        'Tulis hal yang masih dipikirkan',
-        'Rapikan kamar agar nyaman',
-        'Peregangan ringan sebelum tidur',
-        'Tanpa kafein setelah 15:00',
-        'Latihan napas 4–7–8 selama 5 menit',
-        'Tinjau hasil dua minggu',
-      ]),
-    ),
-    ProgramKelola(
-      id: 2,
-      nama: 'Jadwal Teratur 7 Hari',
-      status: StatusProgram.draf,
-      peserta: 0,
-      tugas: _susun(const [
-        'Catat jam tidur dan bangun',
-        'Pilih jam bangun yang realistis',
-        'Bangun di jam yang sama',
-        'Tidur di jam yang sama',
-        'Hindari tidur siang panjang',
-        'Pertahankan jadwal di akhir pekan',
-        'Tinjau hasil seminggu',
-      ]),
-    ),
-    ProgramKelola(
-      id: 3,
-      nama: 'Kurangi Layar 10 Hari',
-      status: StatusProgram.nonaktif,
-      peserta: 312,
-      tugas: _susun(const [
-        'Catat durasi layar sebelum tidur',
-        'Matikan layar 15 menit sebelum tidur',
-        'Matikan layar 30 menit sebelum tidur',
-        'Simpan ponsel jauh dari tempat tidur',
-        'Matikan layar 45 menit sebelum tidur',
-        'Ganti layar dengan membaca buku',
-        'Aktifkan mode malam di perangkat',
-        'Matikan layar 60 menit sebelum tidur',
-        'Latihan napas sebelum tidur',
-        'Tinjau perubahan skor tidurmu',
-      ]),
-    ),
-  ];
+  List<ProgramKelola> _daftar = [];
 
   List<ProgramKelola> get semua => List.unmodifiable(_daftar);
+
+  static ProgramKelola _dariJson(Map<String, dynamic> j) => ProgramKelola(
+        id: j['id'] as int,
+        nama: j['nama'] as String,
+        status: StatusProgram.values.firstWhere(
+          (s) => s.name == j['status'],
+          orElse: () => StatusProgram.draf,
+        ),
+        peserta: j['peserta'] as int,
+        tugas: [
+          for (final t in j['tugas'] as List)
+            TugasProgram(t['hari'] as int, t['teks'] as String),
+        ],
+      );
+
+  Future<void> muat() async {
+    try {
+      final res = await ApiAdmin.get('/admin/program');
+      if (res.statusCode != 200) return;
+      final data = jsonDecode(res.body) as List;
+      _daftar =
+          data.map((j) => _dariJson(j as Map<String, dynamic>)).toList();
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> _kirim(String metode, String path,
+      [Map<String, dynamic>? isi]) async {
+    try {
+      await ApiAdmin.kirim(metode, path, isi);
+    } catch (_) {}
+    await muat();
+  }
 
   ProgramKelola? ambil(int id) {
     final i = _daftar.indexWhere((p) => p.id == id);
@@ -134,18 +107,19 @@ class StoreProgramAdmin extends ChangeNotifier {
 
   int _cari(int id) => _daftar.indexWhere((p) => p.id == id);
 
-  /// Program baru berstatus Draf, 0 peserta, belum ada tugas. Ditaruh di atas.
-  ProgramKelola buat(String nama) {
-    final baru = ProgramKelola(
-      id: _idBerikut++,
-      nama: nama,
-      status: StatusProgram.draf,
-      peserta: 0,
-      tugas: const [],
-    );
-    _daftar.insert(0, baru);
-    notifyListeners();
-    return baru;
+  /// Program baru berstatus Draf. Null kalau gagal dibuat di server.
+  Future<ProgramKelola?> buat(String nama) async {
+    try {
+      final res =
+          await ApiAdmin.kirim('POST', '/admin/program', {'nama': nama});
+      if (res.statusCode != 201) return null;
+      final baru = _dariJson(jsonDecode(res.body) as Map<String, dynamic>);
+      _daftar.insert(0, baru);
+      notifyListeners();
+      return baru;
+    } catch (_) {
+      return null;
+    }
   }
 
   void ubahNama(int id, String nama) {
@@ -153,6 +127,7 @@ class StoreProgramAdmin extends ChangeNotifier {
     if (i < 0) return;
     _daftar[i] = _daftar[i].salinDengan(nama: nama);
     notifyListeners();
+    _kirim('PATCH', '/admin/program/$id', {'nama': nama});
   }
 
   void ubahStatus(int id, StatusProgram status) {
@@ -160,11 +135,13 @@ class StoreProgramAdmin extends ChangeNotifier {
     if (i < 0) return;
     _daftar[i] = _daftar[i].salinDengan(status: status);
     notifyListeners();
+    _kirim('PATCH', '/admin/program/$id', {'status': status.name});
   }
 
   void hapus(int id) {
     _daftar.removeWhere((p) => p.id == id);
     notifyListeners();
+    _kirim('DELETE', '/admin/program/$id');
   }
 
   void tambahTugas(int id, String teks) {
@@ -174,6 +151,7 @@ class StoreProgramAdmin extends ChangeNotifier {
     _daftar[i] = _daftar[i]
         .salinDengan(tugas: [...lama, TugasProgram(lama.length + 1, teks)]);
     notifyListeners();
+    _kirim('POST', '/admin/program/$id/tugas', {'teks': teks});
   }
 
   void ubahTugas(int id, int hari, String teks) {
@@ -184,6 +162,7 @@ class StoreProgramAdmin extends ChangeNotifier {
         t.hari == hari ? TugasProgram(t.hari, teks) : t,
     ]);
     notifyListeners();
+    _kirim('PUT', '/admin/program/$id/tugas/$hari', {'teks': teks});
   }
 
   /// Menghapus tugas, lalu nomor hari sesudahnya digeser naik.
@@ -198,5 +177,6 @@ class StoreProgramAdmin extends ChangeNotifier {
       for (var n = 0; n < sisa.length; n++) TugasProgram(n + 1, sisa[n].teks),
     ]);
     notifyListeners();
+    _kirim('DELETE', '/admin/program/$id/tugas/$hari');
   }
 }
