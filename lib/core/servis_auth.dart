@@ -40,6 +40,11 @@ class ServisAuth {
 
   String? _token;
 
+  /// Bertambah satu setiap kali sesi login diakhiri server (token ditolak,
+  /// kedaluwarsa, atau dicabut). main.dart mendengarkannya untuk mengembalikan
+  /// pengguna ke halaman Masuk.
+  final ValueNotifier<int> sesiBerakhir = ValueNotifier<int>(0);
+
   bool get sudahMasuk => _token != null;
 
   Future<String?> _ambilToken() async {
@@ -181,6 +186,18 @@ class ServisAuth {
   // Permintaan yang butuh login (jurnal, dll)
   // ---------------------------------------------------------------------
 
+  /// Dipanggil saat server menolak token (401). Menghapus token dan data
+  /// lokal, lalu memberi tahu aplikasi supaya kembali ke halaman Masuk.
+  /// Beberapa permintaan yang gagal bersamaan hanya memicu satu pemberitahuan.
+  Future<void> _akhiriSesi() async {
+    final adaSesi = _token != null;
+    await _simpanToken(null);
+    StoreTidur.instance.bersihkan();
+    StoreProfil.instance.reset();
+    StoreProgram.instance.bersihkan();
+    if (adaSesi) sesiBerakhir.value++;
+  }
+
   /// Kirim permintaan dengan token. [metode]: GET, POST, PUT, atau DELETE.
   /// Mengembalikan isi JSON. Melempar [GalatAuth] kalau gagal.
   Future<Map<String, dynamic>> panggilAuth(
@@ -200,18 +217,22 @@ class ServisAuth {
     final uri = Uri.parse('$alamat$jalur');
     late http.Response r;
     try {
+      final Future<http.Response> permintaan;
       if (metode == 'GET') {
-        r = await http.get(uri, headers: headers);
+        permintaan = http.get(uri, headers: headers);
       } else if (metode == 'DELETE') {
-        r = await http.delete(uri,
+        permintaan = http.delete(uri,
             headers: headers, body: isi == null ? null : jsonEncode(isi));
       } else if (metode == 'PUT') {
-        r = await http.put(uri,
+        permintaan = http.put(uri,
             headers: headers, body: jsonEncode(isi ?? <String, dynamic>{}));
       } else {
-        r = await http.post(uri,
+        permintaan = http.post(uri,
             headers: headers, body: jsonEncode(isi ?? <String, dynamic>{}));
       }
+      r = await permintaan.timeout(const Duration(seconds: 12));
+    } on TimeoutException {
+      throw GalatAuth('Server terlalu lama menjawab. Coba lagi sebentar.');
     } catch (_) {
       throw GalatAuth(
         'Tidak bisa terhubung ke server. Pastikan server menyala '
@@ -219,8 +240,8 @@ class ServisAuth {
       );
     }
     if (r.statusCode == 401) {
-      await _simpanToken(null);
-      throw GalatAuth('Sesi berakhir. Silakan masuk lagi.', 401);
+      await _akhiriSesi();
+      throw GalatAuth('Sesimu berakhir. Silakan masuk lagi.', 401);
     }
     if (r.statusCode < 200 || r.statusCode >= 300) throw _galat(r);
     return _json(r);
