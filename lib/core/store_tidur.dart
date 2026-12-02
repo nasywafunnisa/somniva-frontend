@@ -33,6 +33,7 @@ class StoreTidur extends ChangeNotifier {
   List<CatatanTidur> _catatan = [];
   bool _memuat = false;
   String? _galatMuat;
+  bool _terakhirTersimpan = true;
 
   // ---------------------------------------------------------------------
   // Status
@@ -46,6 +47,10 @@ class StoreTidur extends ChangeNotifier {
 
   /// Pesan galat kalau catatan gagal dimuat (server mati, dll). Biasanya null.
   String? get galatMuat => _galatMuat;
+
+  /// false kalau catatan terakhir tidak disimpan di server karena izin
+  /// "Simpan riwayat tidur" dimatikan (catatan hanya ada sampai keluar).
+  bool get terakhirTersimpan => _terakhirTersimpan;
 
   // ---------------------------------------------------------------------
   // Data
@@ -196,6 +201,7 @@ class StoreTidur extends ChangeNotifier {
         '/jurnal',
         isi: _keJson(baru, hariIni),
       );
+      _terakhirTersimpan = d['tersimpan'] != false;
       final data = d['data'];
       final dariServer = data is Map<String, dynamic> ? _dariJson(data) : null;
       final tanggal = dariServer?.tanggal ?? hariIni;

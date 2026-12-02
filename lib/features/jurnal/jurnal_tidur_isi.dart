@@ -181,10 +181,15 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
       return;
     }
     final skor = StoreTidur.instance.skor;
+    final label = FormatTanggal.labelSkor(skor).toLowerCase();
+    // Izin "Simpan riwayat tidur" mati: skor tetap muncul, tapi catatan
+    // tidak disimpan di server.
+    final pesan = StoreTidur.instance.terakhirTersimpan
+        ? 'Jurnal tersimpan. Sleep Score kamu $label: $skor.'
+        : 'Sleep Score kamu $label: $skor. Catatan ini tidak disimpan karena "Simpan riwayat tidur" dimatikan.';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            'Jurnal tersimpan. Sleep Score kamu ${FormatTanggal.labelSkor(skor).toLowerCase()}: $skor.'),
+        content: Text(pesan),
         behavior: SnackBarBehavior.floating,
       ),
     );

@@ -26,6 +26,17 @@ Future<void> ubahIzinData(
   bool? analisisKorelasi,
   bool? rekomendasiPribadi,
 }) async {
+  // Mematikan penyimpanan riwayat perlu konfirmasi: catatan baru tidak disimpan.
+  if (simpanRiwayat == false) {
+    final ya = await tampilkanKonfirmasi(
+      context,
+      judul: 'Matikan simpan riwayat?',
+      isi:
+          'Catatan tidur baru tidak akan disimpan di server. Skornya tetap dihitung, tetapi catatannya hilang saat kamu keluar atau memuat ulang. Catatan lama tetap tersimpan sampai kamu menghapusnya.',
+      tombol: 'Matikan',
+    );
+    if (!ya || !context.mounted) return;
+  }
   final galat = await StoreProfil.instance.ubahIzin(
     simpanRiwayat: simpanRiwayat,
     analisisKorelasi: analisisKorelasi,
