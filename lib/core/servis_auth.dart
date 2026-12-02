@@ -203,7 +203,8 @@ class ServisAuth {
       if (metode == 'GET') {
         r = await http.get(uri, headers: headers);
       } else if (metode == 'DELETE') {
-        r = await http.delete(uri, headers: headers);
+        r = await http.delete(uri,
+            headers: headers, body: isi == null ? null : jsonEncode(isi));
       } else if (metode == 'PUT') {
         r = await http.put(uri,
             headers: headers, body: jsonEncode(isi ?? <String, dynamic>{}));
@@ -307,11 +308,12 @@ class ServisAuth {
     StoreProgram.instance.bersihkan();
   }
 
-  /// Hapus akun beserta semua datanya di server. null = berhasil,
-  /// selain itu pesan galat.
-  Future<String?> hapusAkun() async {
+  /// Hapus akun beserta semua datanya di server. Server meminta [sandi]
+  /// untuk memastikan yang menghapus adalah pemilik akun.
+  /// null = berhasil, selain itu pesan galat.
+  Future<String?> hapusAkun(String sandi) async {
     try {
-      await panggilAuth('DELETE', '/akun');
+      await panggilAuth('DELETE', '/akun', isi: {'password': sandi});
     } on GalatAuth catch (e) {
       return e.pesan;
     }

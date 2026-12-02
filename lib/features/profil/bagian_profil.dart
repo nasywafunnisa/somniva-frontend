@@ -364,15 +364,15 @@ class AksiPrivasi {
   }
 
   static Future<void> hapusAkun(BuildContext context) async {
-    final ya = await tampilkanKonfirmasi(
+    final sandi = await tampilkanKonfirmasiSandi(
       context,
       judul: 'Hapus akun & semua data?',
       isi:
-          'Akun dan semua data yang kamu isi akan dihapus, lalu kamu kembali ke halaman masuk. Tindakan ini tidak bisa dibatalkan.',
+          'Akun dan semua data yang kamu isi akan dihapus, lalu kamu kembali ke halaman masuk. Tindakan ini tidak bisa dibatalkan. Masukkan kata sandimu untuk melanjutkan.',
       tombol: 'Hapus akun',
     );
-    if (!ya || !context.mounted) return;
-    final galat = await ServisAuth.instance.hapusAkun();
+    if (sandi == null || !context.mounted) return;
+    final galat = await ServisAuth.instance.hapusAkun(sandi);
     if (!context.mounted) return;
     if (galat != null) {
       _pesan(context, 'Akun belum bisa dihapus. $galat');
