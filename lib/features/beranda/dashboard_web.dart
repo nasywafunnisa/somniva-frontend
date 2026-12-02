@@ -16,6 +16,7 @@ import '../../core/store_program.dart';
 import '../../core/store_tidur.dart';
 import '../jurnal/jurnal_web_page.dart';
 import 'grafik_skor.dart';
+import '../../shared/penjelasan_istilah.dart';
 
 /// Isi Dashboard untuk tampilan WEB (desain: Website UI 03).
 class DashboardWeb extends StatelessWidget {
@@ -52,6 +53,7 @@ class DashboardWeb extends StatelessWidget {
         ikon: Icons.dark_mode_outlined,
         nilai: kosong ? '—' : '$skor',
         ket: kosong ? 'Belum ada catatan' : ketSkor,
+        info: PenjelasanIstilah.sleepScore,
       ),
       _KartuStat(
         label: 'Durasi tidur',
@@ -64,6 +66,7 @@ class DashboardWeb extends StatelessWidget {
         ikon: Icons.calendar_today_outlined,
         nilai: kosong ? '—' : EntriTidur.formatDurasi(store.sleepDebtMenit),
         ket: kosong ? 'Belum ada catatan' : DataContoh.sleepDebtKet,
+        info: PenjelasanIstilah.sleepDebt,
       ),
       _KartuStat(
         label: 'Konsistensi jadwal',
@@ -72,6 +75,7 @@ class DashboardWeb extends StatelessWidget {
         ket: konsistensi == null
             ? 'Butuh minimal 2 catatan'
             : 'Selisih jam tidur ±${store.selisihJamTidurMenit} mnt',
+        info: PenjelasanIstilah.konsistensi,
       ),
     ];
 
@@ -550,11 +554,15 @@ class _KartuStat extends StatelessWidget {
   final String nilai;
   final String ket;
   final IconData ikon;
+
+  /// Penjelasan istilah; kalau diisi, muncul ikon (i) di samping label.
+  final Penjelasan? info;
   const _KartuStat({
     required this.ikon,
     required this.label,
     required this.nilai,
     required this.ket,
+    this.info,
   });
 
   @override
@@ -579,6 +587,7 @@ class _KartuStat extends StatelessWidget {
                   ),
                 ),
               ),
+              if (info != null) TombolInfo(penjelasan: info!),
               const SizedBox(width: 8),
               Container(
                 width: 38,

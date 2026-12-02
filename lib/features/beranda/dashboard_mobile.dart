@@ -17,6 +17,7 @@ import '../ekspor/ekspor_page.dart';
 import '../pengingat/wind_down_page.dart';
 import '../relaksasi/latihan_relaksasi_page.dart';
 import '../rekomendasi/rekomendasi_page.dart';
+import '../../shared/penjelasan_istilah.dart';
 
 /// Isi Dashboard untuk tampilan HP (desain: Mobile App UI 03 Dashboard).
 class DashboardMobile extends StatelessWidget {
@@ -219,13 +220,21 @@ class DashboardMobile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Sleep Score semalam',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.hijauGelap,
-                  ),
+                Row(
+                  children: [
+                    const Flexible(
+                      child: Text(
+                        'Sleep Score semalam',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.hijauGelap,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    TombolInfo(penjelasan: PenjelasanIstilah.sleepScore),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 Container(
@@ -273,6 +282,7 @@ class DashboardMobile extends StatelessWidget {
         ket: StoreTidur.instance.kosong
             ? 'Belum ada catatan'
             : DataContoh.sleepDebtKet,
+        info: PenjelasanIstilah.sleepDebt,
       ),
     );
   }
@@ -362,10 +372,14 @@ class _IsiKecil extends StatelessWidget {
   final String label;
   final String nilai;
   final String ket;
+
+  /// Penjelasan istilah; kalau diisi, muncul ikon (i) di samping label.
+  final Penjelasan? info;
   const _IsiKecil({
     required this.label,
     required this.nilai,
     required this.ket,
+    this.info,
   });
 
   @override
@@ -373,13 +387,23 @@ class _IsiKecil extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w500,
-            color: AppColors.teksSekunder,
-          ),
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.teksSekunder,
+                ),
+              ),
+            ),
+            if (info != null) ...[
+              const SizedBox(width: 2),
+              TombolInfo(penjelasan: info!),
+            ],
+          ],
         ),
         const SizedBox(height: 4),
         Text(
