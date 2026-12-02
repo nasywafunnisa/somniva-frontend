@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'store_profil.dart';
 import 'store_program.dart';
 import 'store_tidur.dart';
+import 'store_pengingat.dart';
 
 /// Kesalahan dari server atau jaringan, dengan pesan yang siap ditampilkan.
 class GalatAuth implements Exception {
@@ -179,7 +180,9 @@ class ServisAuth {
     StoreTidur.instance.muat();
     StoreProfil.instance.muatIzin();
     StoreProgram.instance.bersihkan();
+    StorePengingat.instance.bersihkan();
     StoreProgram.instance.muat();
+    StorePengingat.instance.muat();
   }
 
   // ---------------------------------------------------------------------
@@ -195,6 +198,7 @@ class ServisAuth {
     StoreTidur.instance.bersihkan();
     StoreProfil.instance.reset();
     StoreProgram.instance.bersihkan();
+    StorePengingat.instance.bersihkan();
     if (adaSesi) sesiBerakhir.value++;
   }
 
@@ -279,6 +283,7 @@ class ServisAuth {
         StoreTidur.instance.muat();
         StoreProfil.instance.muatIzin();
         StoreProgram.instance.muat();
+        StorePengingat.instance.muat();
         return true;
       }
       if (r.statusCode == 401) await _simpanToken(null);
@@ -327,6 +332,7 @@ class ServisAuth {
     StoreTidur.instance.bersihkan();
     StoreProfil.instance.reset();
     StoreProgram.instance.bersihkan();
+    StorePengingat.instance.bersihkan();
   }
 
   /// Hapus akun beserta semua datanya di server. Server meminta [sandi]
@@ -342,6 +348,7 @@ class ServisAuth {
     StoreTidur.instance.bersihkan();
     StoreProfil.instance.reset();
     StoreProgram.instance.bersihkan();
+    StorePengingat.instance.bersihkan();
     return null;
   }
 

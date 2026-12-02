@@ -65,8 +65,13 @@ class _PengingatPageState extends State<PengingatPage> {
     });
   }
 
-  void _simpan() {
-    StorePengingat.instance.simpan(
+  bool _menyimpan = false;
+
+  /// Menyimpan ke server; halaman ditutup hanya kalau berhasil.
+  Future<void> _simpan() async {
+    if (_menyimpan) return;
+    setState(() => _menyimpan = true);
+    final galat = await StorePengingat.instance.simpan(
       tidur: _tidur,
       bangun: _bangun,
       windDown: _windDown,
@@ -74,15 +79,15 @@ class _PengingatPageState extends State<PengingatPage> {
       alarm: _alarm,
       hari: _hari,
     );
+    if (!mounted) return;
+    setState(() => _menyimpan = false);
+    final pesan = galat == null
+        ? 'Pengingat disimpan. Notifikasi di HP dibuat di tahap berikutnya.'
+        : 'Belum tersimpan. $galat';
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          'Pengingat disimpan. Notifikasi di HP dibuat di tahap berikutnya.',
-        ),
-      ),
+      SnackBar(behavior: SnackBarBehavior.floating, content: Text(pesan)),
     );
-    Navigator.of(context).pop();
+    if (galat == null) Navigator.of(context).pop();
   }
 
   String get _awalan => _hari.every((e) => e) ? 'Setiap hari' : 'Hari aktif';

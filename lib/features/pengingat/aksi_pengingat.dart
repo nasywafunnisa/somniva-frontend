@@ -6,13 +6,23 @@ import 'pengingat_page.dart';
 /// Dipakai tombol "Aktifkan pengingat" di halaman Rekomendasi.
 /// Menyimpan jam tidur pilihan ke pengaturan pengingat, lalu memberi tahu.
 /// [denganTombolAtur] true (HP) menambah tombol "Atur" ke halaman Pengingat.
-void aktifkanPengingatDariRekomendasi(
+Future<void> aktifkanPengingatDariRekomendasi(
   BuildContext context,
   int tidurMenit, {
   required bool denganTombolAtur,
-}) {
+}) async {
   final store = StorePengingat.instance;
-  store.aktifkanDariRekomendasi(tidurMenit);
+  final galat = await store.aktifkanDariRekomendasi(tidurMenit);
+  if (!context.mounted) return;
+  if (galat != null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text('Pengingat belum tersimpan. $galat'),
+      ),
+    );
+    return;
+  }
   final windDown = Rekomendasi.jam(store.windDownMenit);
 
   ScaffoldMessenger.of(context).showSnackBar(
