@@ -75,7 +75,8 @@ class Korelasi {
     if (a != null && b != null) {
       final selisih = a - b;
       if (selisih > 0) {
-        teks = 'Skor rata-rata turun $selisih poin pada hari dengan kafein sore.';
+        teks =
+            'Skor rata-rata turun $selisih poin pada hari dengan kafein sore.';
       } else if (selisih < 0) {
         teks = 'Di catatanmu, kafein sore belum terlihat menurunkan skor.';
       } else {
@@ -107,7 +108,8 @@ class Korelasi {
           l.map(_menitTidur).reduce((x, y) => x + y) / l.length;
       final selisih = (rata(banyak) - rata(sedikit)).round();
       if (selisih >= 5) {
-        teks = 'Kamu cenderung mulai tidur sekitar $selisih menit lebih lambat.';
+        teks =
+            'Kamu cenderung mulai tidur sekitar $selisih menit lebih lambat.';
       } else {
         teks = 'Jam mulai tidurmu hampir sama di kedua kelompok.';
       }
@@ -134,9 +136,11 @@ class Korelasi {
     if (a != null && b != null) {
       final selisih = a - b;
       if (selisih > 0) {
-        teks = 'Hari dengan aktivitas fisik punya skor $selisih poin lebih tinggi.';
+        teks =
+            'Hari dengan aktivitas fisik punya skor $selisih poin lebih tinggi.';
       } else if (selisih < 0) {
-        teks = 'Di catatanmu, hari aktif belum terlihat punya skor lebih tinggi.';
+        teks =
+            'Di catatanmu, hari aktif belum terlihat punya skor lebih tinggi.';
       } else {
         teks = 'Skor rata-rata sama di hari aktif dan tidak aktif.';
       }
@@ -165,10 +169,12 @@ class Korelasi {
     if (a != null && b != null) {
       final selisih = a - b;
       if (selisih > 0) {
-        teks = 'Skor rata-rata $selisih poin lebih rendah pada hari dengan stres tinggi. '
+        teks =
+            'Skor rata-rata $selisih poin lebih rendah pada hari dengan stres tinggi. '
             'Stres ikut dihitung dalam rumus skor.';
       } else if (selisih < 0) {
-        teks = 'Di catatanmu, hari stres tinggi belum terlihat punya skor lebih rendah.';
+        teks =
+            'Di catatanmu, hari stres tinggi belum terlihat punya skor lebih rendah.';
       } else {
         teks = 'Skor rata-rata sama di hari stres rendah dan stres tinggi.';
       }
@@ -199,9 +205,11 @@ class Korelasi {
     if (a != null && b != null) {
       final selisih = a - b;
       if (selisih > 0) {
-        teks = 'Hari dengan suasana Tenang atau Semangat punya skor $selisih poin lebih tinggi daripada hari Cemas.';
+        teks =
+            'Hari dengan suasana Tenang atau Semangat punya skor $selisih poin lebih tinggi daripada hari Cemas.';
       } else if (selisih < 0) {
-        teks = 'Di catatanmu, hari Cemas belum terlihat punya skor lebih rendah.';
+        teks =
+            'Di catatanmu, hari Cemas belum terlihat punya skor lebih rendah.';
       } else {
         teks = 'Skor rata-rata sama di hari positif dan hari Cemas.';
       }

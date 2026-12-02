@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/store_tema.dart';
+import '../../shared/ikon_tema.dart';
 import '../../core/app_colors.dart';
 import '../../core/data_contoh.dart';
 import '../../core/format_tanggal.dart';
@@ -436,12 +437,7 @@ class DashboardWeb extends StatelessWidget {
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: StoreTema.instance.balik,
-            child: const SizedBox(
-              width: 50,
-              height: 50,
-              child: Icon(Icons.dark_mode_outlined,
-                  size: 20, color: AppColors.hijauGelap),
-            ),
+            child: const IkonTema(ukuran: 50),
           ),
         ),
       ],

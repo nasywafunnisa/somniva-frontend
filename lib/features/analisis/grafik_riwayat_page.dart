@@ -90,7 +90,8 @@ class _GrafikRiwayatPageState extends State<GrafikRiwayatPage> {
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.hijauGelap,
-                side: const BorderSide(color: AppColors.hijauSedang, width: 1.8),
+                side:
+                    const BorderSide(color: AppColors.hijauSedang, width: 1.8),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(28),
                 ),
@@ -152,7 +153,8 @@ class _GrafikRiwayatPageState extends State<GrafikRiwayatPage> {
 
   Widget _kartuGrafik(List<MalamRiwayat> data) {
     final rataSkor = RiwayatTidur.rataSkor(data);
-    final rataDurasi = EntriTidur.formatDurasi(RiwayatTidur.rataDurasiMenit(data));
+    final rataDurasi =
+        EntriTidur.formatDurasi(RiwayatTidur.rataDurasiMenit(data));
     return KartuSomniva(
       radius: 28,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),

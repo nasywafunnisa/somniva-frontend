@@ -35,6 +35,7 @@ class DataContoh {
     final m = ((menit % 1440) + 1440) % 1440;
     return '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
   }
+
   static const String pengingat = '22:00';
 
   /// Kenaikan skor rata-rata selama program (CONTOH, belum dihitung).

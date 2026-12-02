@@ -123,7 +123,8 @@ class _GrafikPainter extends CustomPainter {
       final p = Offset(xDari(i), yDari(nilai[i]));
       final terakhir = i == nilai.length - 1;
       if (terakhir) {
-        canvas.drawCircle(p, 14, Paint()..color = AppColors.hijauTua.withAlpha(45));
+        canvas.drawCircle(
+            p, 14, Paint()..color = AppColors.hijauTua.withAlpha(45));
         canvas.drawCircle(p, 8, Paint()..color = AppColors.hijauTua);
       } else {
         canvas.drawCircle(p, 7, Paint()..color = Colors.white);

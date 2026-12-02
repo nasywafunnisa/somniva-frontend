@@ -100,7 +100,8 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
       if (ok) {
         _langkah = 2;
       } else {
-        _galat = 'Kode belum benar atau sudah kedaluwarsa. Periksa lagi kode 6 digit.';
+        _galat =
+            'Kode belum benar atau sudah kedaluwarsa. Periksa lagi kode 6 digit.';
       }
     });
   }
@@ -178,6 +179,7 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
                   IconButton(
                     onPressed:
                         _sibuk ? null : () => Navigator.of(context).pop(),
+                    tooltip: 'Tutup',
                     icon: const Icon(Icons.close_rounded,
                         color: AppColors.teksSekunder),
                   ),
@@ -313,7 +315,9 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
             validator: (v) {
               final t = (v ?? '').trim();
               if (t.isEmpty) return 'Kode wajib diisi';
-              if (!RegExp(r'^\d{6}$').hasMatch(t)) return 'Kode terdiri dari 6 digit';
+              if (!RegExp(r'^\d{6}$').hasMatch(t)) {
+                return 'Kode terdiri dari 6 digit';
+              }
               return null;
             },
           ),
@@ -337,6 +341,8 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
             validator: Validator.sandi,
             ikonKanan: IconButton(
               onPressed: () => setState(() => _lihat = !_lihat),
+              tooltip:
+                  _lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi',
               icon: Icon(
                 _lihat
                     ? Icons.visibility_off_outlined

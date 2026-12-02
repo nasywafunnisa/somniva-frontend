@@ -120,8 +120,10 @@ class _IlustrasiPainter extends CustomPainter {
 
     _bulanKecil(canvas, Offset(c.dx + u * 0.20, c.dy - u * 0.17), u);
     final titik = Paint()..color = AppColors.hijauSedang;
-    canvas.drawCircle(Offset(c.dx - u * 0.22, c.dy - u * 0.16), u * 0.014, titik);
-    canvas.drawCircle(Offset(c.dx + u * 0.24, c.dy + u * 0.17), u * 0.010, titik);
+    canvas.drawCircle(
+        Offset(c.dx - u * 0.22, c.dy - u * 0.16), u * 0.014, titik);
+    canvas.drawCircle(
+        Offset(c.dx + u * 0.24, c.dy + u * 0.17), u * 0.010, titik);
   }
 
   // Halaman 3: 14 titik program, 5 sudah terisi
@@ -141,12 +143,15 @@ class _IlustrasiPainter extends CustomPainter {
     }
 
     // Bulan sabit di atas titik
-    _sabit(canvas, Offset(c.dx, c.dy - u * 0.10), u * 0.07, AppColors.hijauSedang);
+    _sabit(
+        canvas, Offset(c.dx, c.dy - u * 0.10), u * 0.07, AppColors.hijauSedang);
 
     _bulanKecil(canvas, Offset(c.dx + u * 0.20, c.dy - u * 0.17), u);
     final titik = Paint()..color = AppColors.hijauSedang;
-    canvas.drawCircle(Offset(c.dx - u * 0.22, c.dy - u * 0.14), u * 0.014, titik);
-    canvas.drawCircle(Offset(c.dx - u * 0.25, c.dy + u * 0.02), u * 0.010, titik);
+    canvas.drawCircle(
+        Offset(c.dx - u * 0.22, c.dy - u * 0.14), u * 0.014, titik);
+    canvas.drawCircle(
+        Offset(c.dx - u * 0.25, c.dy + u * 0.02), u * 0.010, titik);
   }
 
   // Bulan gelap dengan lingkaran krim di sisi kanan atasnya (seperti desain)

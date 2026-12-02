@@ -163,7 +163,9 @@ class _TampilanPageState extends State<TampilanPage> {
         final skor = tidur.kosong ? 0 : tidur.skor;
         final nilai = tidur.kosong
             ? 'Belum ada data'
-            : (skor >= 80 ? 'Baik' : (skor >= 60 ? 'Cukup' : 'Perlu perbaikan'));
+            : (skor >= 80
+                ? 'Baik'
+                : (skor >= 60 ? 'Cukup' : 'Perlu perbaikan'));
         return KartuSomniva(
           radius: 30,
           padding: const EdgeInsets.all(22),

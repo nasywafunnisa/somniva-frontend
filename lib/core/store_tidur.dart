@@ -60,8 +60,7 @@ class StoreTidur extends ChangeNotifier {
       _catatan.isNotEmpty && _catatan.first.tanggal.isBefore(_hariIni());
 
   /// true kalau hari ini sudah ada catatan (bisa diubah lewat tombol).
-  bool get sudahCatatHariIni =>
-      _catatan.any((c) => c.tanggal == _hariIni());
+  bool get sudahCatatHariIni => _catatan.any((c) => c.tanggal == _hariIni());
 
   /// Tombol di Dashboard tampil kalau boleh mencatat hari ini (mulai hari
   /// kedua) ATAU hari ini sudah ada catatan yang bisa diubah.
@@ -198,8 +197,7 @@ class StoreTidur extends ChangeNotifier {
         isi: _keJson(baru, hariIni),
       );
       final data = d['data'];
-      final dariServer =
-          data is Map<String, dynamic> ? _dariJson(data) : null;
+      final dariServer = data is Map<String, dynamic> ? _dariJson(data) : null;
       final tanggal = dariServer?.tanggal ?? hariIni;
       _catatan = [
         for (final c in _catatan)
@@ -283,8 +281,8 @@ class StoreTidur extends ChangeNotifier {
         suasana: '${j['suasana'] ?? 'Biasa'}',
         stres: angka(j['stres'], 3),
         kafein: angka(j['kafein'], 0),
-        kafeinTerakhir:
-            _bacaJam(j['kafein_terakhir']) ?? const TimeOfDay(hour: 15, minute: 0),
+        kafeinTerakhir: _bacaJam(j['kafein_terakhir']) ??
+            const TimeOfDay(hour: 15, minute: 0),
         aktif: j['aktif'] == true || j['aktif'] == 1,
         gadgetMenit: angka(j['gadget_menit'], 0),
       ),

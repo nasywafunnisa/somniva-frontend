@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/store_tema.dart';
+import '../../shared/ikon_tema.dart';
 import '../../core/app_colors.dart';
 import '../../core/store_program.dart';
 import '../../shared/kartu_somniva.dart';
@@ -265,12 +266,7 @@ class _ProgramWebState extends State<ProgramWeb> {
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: StoreTema.instance.balik,
-            child: const SizedBox(
-              width: 46,
-              height: 46,
-              child: Icon(Icons.dark_mode_outlined,
-                  size: 20, color: AppColors.hijauGelap),
-            ),
+            child: const IkonTema(ukuran: 46),
           ),
         ),
       ],

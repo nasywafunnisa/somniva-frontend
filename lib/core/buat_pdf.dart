@@ -112,8 +112,8 @@ List<_Insight> _insight(LaporanTidur l) {
     }
 
     // 2. Konsistensi jam tidur.
-    final selisih =
-        menit.reduce((a, b) => a > b ? a : b) - menit.reduce((a, b) => a < b ? a : b);
+    final selisih = menit.reduce((a, b) => a > b ? a : b) -
+        menit.reduce((a, b) => a < b ? a : b);
     if (selisih >= 30) {
       hasil.add(_Insight(
         'Jam mulai tidur belum konsisten',
@@ -211,8 +211,7 @@ String _ringkasan(LaporanTidur l) {
   } else {
     b.write('Total tidurmu sudah memenuhi target. ');
   }
-  b.write(
-      'Faktor terkuat adalah ${kuat.nama.toLowerCase()} (${kuat.nilai}), '
+  b.write('Faktor terkuat adalah ${kuat.nama.toLowerCase()} (${kuat.nilai}), '
       'sedangkan yang paling perlu perhatian adalah ${lemah.nama.toLowerCase()} (${lemah.nilai}).');
   return b.toString();
 }
@@ -463,8 +462,10 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
                 ),
                 pw.SizedBox(height: 4),
                 pw.Text(
-                  _bersih('${l.periode(pemisah: '-')}  (${l.malam.length} malam)'),
-                  style: const pw.TextStyle(fontSize: 11.5, color: _hijauPastel),
+                  _bersih(
+                      '${l.periode(pemisah: '-')}  (${l.malam.length} malam)'),
+                  style:
+                      const pw.TextStyle(fontSize: 11.5, color: _hijauPastel),
                 ),
               ],
             ),
@@ -473,7 +474,8 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
             crossAxisAlignment: pw.CrossAxisAlignment.end,
             children: [
               pw.Text('Untuk',
-                  style: const pw.TextStyle(fontSize: 8.5, color: _hijauPastel)),
+                  style:
+                      const pw.TextStyle(fontSize: 8.5, color: _hijauPastel)),
               pw.Text(
                 _bersih(DataContoh.namaLengkap),
                 style: pw.TextStyle(
@@ -484,7 +486,8 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
               ),
               pw.SizedBox(height: 6),
               pw.Text('Dibuat',
-                  style: const pw.TextStyle(fontSize: 8.5, color: _hijauPastel)),
+                  style:
+                      const pw.TextStyle(fontSize: 8.5, color: _hijauPastel)),
               pw.Text(
                 _bersih(FormatTanggal.panjang(l.dibuat)),
                 style: const pw.TextStyle(fontSize: 10, color: _putih),
@@ -495,74 +498,73 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
       ),
     ),
     pw.SizedBox(height: 14),
-
   ];
 
   if (isi.ringkasan) {
     widgets.addAll([
-    // ---- Ringkasan ----
-    pw.Container(
-      width: double.infinity,
-      padding: const pw.EdgeInsets.all(16),
-      decoration: pw.BoxDecoration(
-        color: _krim,
-        borderRadius: pw.BorderRadius.circular(12),
+      // ---- Ringkasan ----
+      pw.Container(
+        width: double.infinity,
+        padding: const pw.EdgeInsets.all(16),
+        decoration: pw.BoxDecoration(
+          color: _krim,
+          borderRadius: pw.BorderRadius.circular(12),
+        ),
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text('Ringkasan',
+                style: pw.TextStyle(
+                    fontSize: 12,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _hijauGelap)),
+            pw.SizedBox(height: 6),
+            pw.Text(
+              _bersih(_ringkasan(l)),
+              style: const pw.TextStyle(
+                  fontSize: 10.5, color: _hijauGelap, lineSpacing: 3),
+            ),
+          ],
+        ),
       ),
-      child: pw.Column(
+      pw.SizedBox(height: 14),
+
+      // ---- Tiga kartu angka ----
+      pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text('Ringkasan',
-              style: pw.TextStyle(
-                  fontSize: 12,
-                  fontWeight: pw.FontWeight.bold,
-                  color: _hijauGelap)),
-          pw.SizedBox(height: 6),
-          pw.Text(
-            _bersih(_ringkasan(l)),
-            style: const pw.TextStyle(
-                fontSize: 10.5, color: _hijauGelap, lineSpacing: 3),
+          _kartuAngka(
+            nilai: '${l.rataSkor}',
+            label: 'Rata-rata Sleep Score',
+            status: FormatTanggal.labelSkor(l.rataSkor),
+            warnaStatus: _warnaSkor(l.rataSkor),
+            catatan: 'Tertinggi $tertinggi, terendah $terendah.',
+          ),
+          pw.SizedBox(width: 10),
+          _kartuAngka(
+            nilai: l.rataDurasiTeks,
+            label: 'Rata-rata durasi tidur',
+            status: kurangPerMalam <= 0 ? 'Sesuai target' : 'Di bawah target',
+            warnaStatus: kurangPerMalam <= 0 ? _hijauTua : _cokelat,
+            catatan: kurangPerMalam <= 0
+                ? 'Target $target jam per malam tercapai.'
+                : 'Target $target jam, kurang sekitar $kurangPerMalam menit per malam.',
+          ),
+          pw.SizedBox(width: 10),
+          _kartuAngka(
+            nilai: l.debtTeks,
+            label: 'Sleep Debt',
+            status: l.debtMenit == 0
+                ? 'Tidak ada'
+                : (debtMalam <= 30 ? 'Ringan' : 'Perlu dicicil'),
+            warnaStatus:
+                l.debtMenit == 0 || debtMalam <= 30 ? _hijauTua : _cokelat,
+            catatan: l.debtMenit == 0
+                ? 'Total tidur memenuhi target.'
+                : 'Setara sekitar $debtMalam menit kurang per malam.',
           ),
         ],
       ),
-    ),
-    pw.SizedBox(height: 14),
-
-    // ---- Tiga kartu angka ----
-    pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        _kartuAngka(
-          nilai: '${l.rataSkor}',
-          label: 'Rata-rata Sleep Score',
-          status: FormatTanggal.labelSkor(l.rataSkor),
-          warnaStatus: _warnaSkor(l.rataSkor),
-          catatan: 'Tertinggi $tertinggi, terendah $terendah.',
-        ),
-        pw.SizedBox(width: 10),
-        _kartuAngka(
-          nilai: l.rataDurasiTeks,
-          label: 'Rata-rata durasi tidur',
-          status: kurangPerMalam <= 0 ? 'Sesuai target' : 'Di bawah target',
-          warnaStatus: kurangPerMalam <= 0 ? _hijauTua : _cokelat,
-          catatan: kurangPerMalam <= 0
-              ? 'Target $target jam per malam tercapai.'
-              : 'Target $target jam, kurang sekitar $kurangPerMalam menit per malam.',
-        ),
-        pw.SizedBox(width: 10),
-        _kartuAngka(
-          nilai: l.debtTeks,
-          label: 'Sleep Debt',
-          status: l.debtMenit == 0
-              ? 'Tidak ada'
-              : (debtMalam <= 30 ? 'Ringan' : 'Perlu dicicil'),
-          warnaStatus: l.debtMenit == 0 || debtMalam <= 30 ? _hijauTua : _cokelat,
-          catatan: l.debtMenit == 0
-              ? 'Total tidur memenuhi target.'
-              : 'Setara sekitar $debtMalam menit kurang per malam.',
-        ),
-      ],
-    ),
-
     ]);
   }
 
@@ -590,7 +592,8 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
             pw.SizedBox(
               width: 130,
               child: pw.Text(_bersih(f.nama),
-                  style: const pw.TextStyle(fontSize: 10.5, color: _hijauGelap)),
+                  style:
+                      const pw.TextStyle(fontSize: 10.5, color: _hijauGelap)),
             ),
             pw.Container(
               width: 220,
@@ -635,7 +638,8 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
           ? 'Tidak ada Sleep Debt pada periode ini. Total tidurmu sudah memenuhi target $target jam per malam.'
           : 'Sleep Debt periode ini ${l.debtTeks}, dihitung dari target $target jam per malam dikurangi total tidur '
               '(setara sekitar $debtMalam menit per malam). Tidur berlebih di satu malam ikut menutup kekurangan malam lain.',
-      style: const pw.TextStyle(fontSize: 10.5, color: _hijauGelap, lineSpacing: 3),
+      style: const pw.TextStyle(
+          fontSize: 10.5, color: _hijauGelap, lineSpacing: 3),
     ));
   }
 
@@ -728,7 +732,8 @@ Future<Uint8List> buatPdfLaporan(LaporanTidur l, IsiLaporan isi) async {
         ),
         children: [
           _sel(FormatTanggal.ringkas(m.tanggal)),
-          _sel('${EntriTidur.formatJam(e.tidur)} - ${EntriTidur.formatJam(e.bangun)}'),
+          _sel(
+              '${EntriTidur.formatJam(e.tidur)} - ${EntriTidur.formatJam(e.bangun)}'),
           _sel(e.durasiTeks),
           _sel('${m.skor}', tebal: true, warna: _warnaSkor(m.skor)),
         ],

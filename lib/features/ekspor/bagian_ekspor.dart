@@ -11,7 +11,8 @@ class ChipRentangLaporan extends StatelessWidget {
   final RentangLaporan nilai;
   final ValueChanged<RentangLaporan> onPilih;
 
-  const ChipRentangLaporan({super.key, required this.nilai, required this.onPilih});
+  const ChipRentangLaporan(
+      {super.key, required this.nilai, required this.onPilih});
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +173,8 @@ class BarisAngkaLaporan extends StatelessWidget {
   final LaporanTidur laporan;
   final bool tengah;
 
-  const BarisAngkaLaporan({super.key, required this.laporan, this.tengah = false});
+  const BarisAngkaLaporan(
+      {super.key, required this.laporan, this.tengah = false});
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +231,8 @@ class AksiEkspor {
 
   static bool _cek(BuildContext context, IsiLaporan isi) {
     if (StoreTidur.instance.kosong) {
-      _pesan(context, 'Belum ada catatan tidur. Isi jurnal dulu sebelum mengekspor.');
+      _pesan(context,
+          'Belum ada catatan tidur. Isi jurnal dulu sebelum mengekspor.');
       return false;
     }
     if (isi.kosong) {

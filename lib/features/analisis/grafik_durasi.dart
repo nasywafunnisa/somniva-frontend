@@ -112,7 +112,8 @@ class _DurasiPainter extends CustomPainter {
       ..strokeWidth = 1.3;
     double x = 0;
     while (x < size.width) {
-      canvas.drawLine(Offset(x, yt), Offset((x + 5).clamp(0, size.width), yt), garis);
+      canvas.drawLine(
+          Offset(x, yt), Offset((x + 5).clamp(0, size.width), yt), garis);
       x += 9;
     }
     _teks(canvas, 'Target ${targetJam}j', Offset(size.width, yt - 16),

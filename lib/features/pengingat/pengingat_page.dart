@@ -19,7 +19,13 @@ class PengingatPage extends StatefulWidget {
 
 class _PengingatPageState extends State<PengingatPage> {
   static const List<String> _namaHari = [
-    'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min',
+    'Sen',
+    'Sel',
+    'Rab',
+    'Kam',
+    'Jum',
+    'Sab',
+    'Min',
   ];
 
   late int _tidur;
@@ -120,9 +126,12 @@ class _PengingatPageState extends State<PengingatPage> {
                         const SizedBox(height: 18),
                         Row(
                           children: [
-                            Expanded(child: _kartuJam('Waktu tidur', _tidur, true)),
+                            Expanded(
+                                child: _kartuJam('Waktu tidur', _tidur, true)),
                             const SizedBox(width: 14),
-                            Expanded(child: _kartuJam('Waktu bangun', _bangun, false)),
+                            Expanded(
+                                child:
+                                    _kartuJam('Waktu bangun', _bangun, false)),
                           ],
                         ),
                         const SizedBox(height: 14),

@@ -70,11 +70,13 @@ class _FormLoginState extends State<FormLogin> {
   }
 
   Future<void> _lupaSandi() async {
-    final email = await tampilkanLupaSandi(context, emailAwal: _email.text.trim());
+    final email =
+        await tampilkanLupaSandi(context, emailAwal: _email.text.trim());
     if (email == null || !mounted) return;
     _email.text = email;
     _sandi.clear();
-    _segera('Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.');
+    _segera(
+        'Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.');
   }
 
   @override
@@ -92,8 +94,9 @@ class _FormLoginState extends State<FormLogin> {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          decoration:
-              widget.garisBawah ? TextDecoration.underline : TextDecoration.none,
+          decoration: widget.garisBawah
+              ? TextDecoration.underline
+              : TextDecoration.none,
         ),
       ),
     );
@@ -122,6 +125,9 @@ class _FormLoginState extends State<FormLogin> {
             validator: Validator.sandi,
             ikonKanan: IconButton(
               onPressed: () => setState(() => _lihatSandi = !_lihatSandi),
+              tooltip: _lihatSandi
+                  ? 'Sembunyikan kata sandi'
+                  : 'Tampilkan kata sandi',
               icon: Icon(
                 _lihatSandi
                     ? Icons.visibility_off_outlined

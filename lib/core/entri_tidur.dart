@@ -137,8 +137,8 @@ class HitungSkor {
     int targetJam = 8,
     int selisihJadwalMenit = 40,
   }) {
-    final f = faktor(e,
-        targetJam: targetJam, selisihJadwalMenit: selisihJadwalMenit);
+    final f =
+        faktor(e, targetJam: targetJam, selisihJadwalMenit: selisihJadwalMenit);
     var jumlah = 0.0;
     for (var i = 0; i < f.length; i++) {
       jumlah += f[i].nilai * bobot[i];

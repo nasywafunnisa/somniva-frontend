@@ -57,7 +57,8 @@ class _FormProfilWebState extends State<FormProfilWeb> {
   }
 
   bool get _salah =>
-      Validator.nama(_nama.text) != null || Validator.email(_email.text) != null;
+      Validator.nama(_nama.text) != null ||
+      Validator.email(_email.text) != null;
 
   String get _jamTeks => EntriTidur.formatJam(
       TimeOfDay(hour: _bangun ~/ 60, minute: _bangun % 60));
@@ -180,13 +181,12 @@ class _FormProfilWebState extends State<FormProfilWeb> {
                   onPressed: _batalkan,
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.teksSekunder,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 16),
                   ),
                   child: const Text(
                     'Batalkan',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -325,10 +325,16 @@ class DaftarIzinWeb extends StatelessWidget {
         final baris = <Widget>[
           _baris('Simpan riwayat tidur', 'Dipakai untuk grafik dan skor',
               p.simpanRiwayat, (v) => ubahIzinData(context, simpanRiwayat: v)),
-          _baris('Analisis korelasi', 'Hubungan kebiasaan dan skor',
-              p.analisisKorelasi, (v) => ubahIzinData(context, analisisKorelasi: v)),
-          _baris('Rekomendasi pribadi', 'Waktu tidur dan program',
-              p.rekomendasiPribadi, (v) => ubahIzinData(context, rekomendasiPribadi: v)),
+          _baris(
+              'Analisis korelasi',
+              'Hubungan kebiasaan dan skor',
+              p.analisisKorelasi,
+              (v) => ubahIzinData(context, analisisKorelasi: v)),
+          _baris(
+              'Rekomendasi pribadi',
+              'Waktu tidur dan program',
+              p.rekomendasiPribadi,
+              (v) => ubahIzinData(context, rekomendasiPribadi: v)),
         ];
         return Column(
           children: [

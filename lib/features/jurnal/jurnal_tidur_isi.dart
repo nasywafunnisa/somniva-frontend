@@ -487,7 +487,9 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
                     const Text('Aktivitas fisik', style: _gayaJudul),
                     const SizedBox(height: 2),
                     Text(
-                      _e.aktif ? 'Bergerak ≥ 30 menit' : 'Belum bergerak hari ini',
+                      _e.aktif
+                          ? 'Bergerak ≥ 30 menit'
+                          : 'Belum bergerak hari ini',
                       style: _gayaKet,
                     ),
                   ],

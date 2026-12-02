@@ -41,7 +41,8 @@ class ArtikelTidur {
       daftar.firstWhere((a) => a.id == idPilihan);
 
   /// Mencari berdasarkan kategori dan kata kunci (judul, kategori, ringkasan).
-  static List<ArtikelTidur> cari({String kategori = 'Semua', String kata = ''}) {
+  static List<ArtikelTidur> cari(
+      {String kategori = 'Semua', String kata = ''}) {
     final k = kata.trim().toLowerCase();
     return [
       for (final a in daftar)

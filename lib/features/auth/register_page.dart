@@ -70,8 +70,8 @@ class RegisterPage extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                        22, tampilHeader ? 14 : 22, 22, 24),
+                    padding:
+                        EdgeInsets.fromLTRB(22, tampilHeader ? 14 : 22, 22, 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

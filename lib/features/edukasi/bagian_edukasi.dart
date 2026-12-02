@@ -80,14 +80,16 @@ class KotakCari extends StatelessWidget {
         filled: true,
         fillColor: Colors.white,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 17),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 22, vertical: 17),
         enabledBorder: OutlineInputBorder(
           borderRadius: bentuk,
           borderSide: const BorderSide(color: _garis, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: bentuk,
-          borderSide: const BorderSide(color: AppColors.hijauSedang, width: 1.8),
+          borderSide:
+              const BorderSide(color: AppColors.hijauSedang, width: 1.8),
         ),
       ),
     );

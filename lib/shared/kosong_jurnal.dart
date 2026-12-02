@@ -51,7 +51,9 @@ class KosongJurnal extends StatelessWidget {
     VoidCallback? aksiUbah,
   }) {
     final j = memuat ? 'Memuat catatanmu…' : (judulUbah ?? judul);
-    final t = memuat ? 'Sebentar ya, kami mengambil jurnal tidurmu.' : (teksUbah ?? teks);
+    final t = memuat
+        ? 'Sebentar ya, kami mengambil jurnal tidurmu.'
+        : (teksUbah ?? teks);
     final aksi = aksiUbah ?? onTap;
     final label = tombolUbah ?? tombol;
 

@@ -153,7 +153,8 @@ class StoreProgram extends ChangeNotifier {
 
   String get judulHariIni => rencana[hariAktif - 1].judul;
 
-  bool dicentang(int hari, int tugas) => _centang[hari]?.contains(tugas) ?? false;
+  bool dicentang(int hari, int tugas) =>
+      _centang[hari]?.contains(tugas) ?? false;
 
   bool selesai(int hari) => (_centang[hari]?.length ?? 0) == 3;
 
@@ -217,7 +218,8 @@ class StoreProgram extends ChangeNotifier {
   Future<String?> majuSatuHariDemo() async {
     if (hariAktif >= total) return null;
     try {
-      final d = await ServisAuth.instance.panggilAuth('POST', '/program/maju-demo');
+      final d =
+          await ServisAuth.instance.panggilAuth('POST', '/program/maju-demo');
       _terapkan(d['data']);
       notifyListeners();
       return null;

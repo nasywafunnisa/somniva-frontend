@@ -18,7 +18,8 @@ class LingkaranNapas extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        final d = box.maxWidth < 250 ? box.maxWidth : 250.0; // garis tengah terluar
+        final d =
+            box.maxWidth < 250 ? box.maxWidth : 250.0; // garis tengah terluar
         final tengah = d * (0.72 + 0.10 * ukuran);
         final dalam = d * (0.52 + 0.14 * ukuran);
         return SizedBox(

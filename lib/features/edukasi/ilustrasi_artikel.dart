@@ -123,7 +123,8 @@ class _LukisIlustrasi extends CustomPainter {
       ),
       _isi(AppColors.hijauTua),
     );
-    canvas.drawRect(Rect.fromLTRB(kiri, atas + r * 0.18, kanan, atas + r * 0.32),
+    canvas.drawRect(
+        Rect.fromLTRB(kiri, atas + r * 0.18, kanan, atas + r * 0.32),
         _isi(AppColors.hijauSedang));
 
     // Uap.
@@ -158,7 +159,8 @@ class _LukisIlustrasi extends CustomPainter {
       _isi(AppColors.hijauTua),
     );
     // Kaki.
-    canvas.drawRect(Rect.fromLTWH(x0 + r * 1.9, c.dy + r * 0.45, r * 0.13, r * 0.25),
+    canvas.drawRect(
+        Rect.fromLTWH(x0 + r * 1.9, c.dy + r * 0.45, r * 0.13, r * 0.25),
         _isi(AppColors.hijauTua));
     canvas.drawRect(Rect.fromLTWH(x0, c.dy + r * 0.45, r * 0.13, r * 0.25),
         _isi(AppColors.hijauTua));
@@ -178,14 +180,16 @@ class _LukisIlustrasi extends CustomPainter {
       ),
       _isi(AppColors.hijauSedang),
     );
-    canvas.drawRect(Rect.fromLTWH(x0 + r * 1.3, c.dy - r * 0.18, r * 0.12, r * 0.38),
+    canvas.drawRect(
+        Rect.fromLTWH(x0 + r * 1.3, c.dy - r * 0.18, r * 0.12, r * 0.38),
         _isi(AppColors.hijauTua));
   }
 
   void _napas(Canvas canvas, Offset c, double h) {
     canvas.drawCircle(c, h * 0.28, _isi(AppColors.titikMati.withAlpha(0x90)));
     canvas.drawCircle(c, h * 0.18, _isi(AppColors.hijauTua));
-    canvas.drawCircle(Offset(c.dx, c.dy - h * 0.28), 4, _isi(AppColors.hijauSedang));
+    canvas.drawCircle(
+        Offset(c.dx, c.dy - h * 0.28), 4, _isi(AppColors.hijauSedang));
     final tp = TextPainter(
       text: TextSpan(
         text: '4·7·8',
@@ -237,10 +241,10 @@ class _LukisIlustrasi extends CustomPainter {
     // Api.
     final api = Path()
       ..moveTo(c.dx, atas - r * 0.62)
-      ..cubicTo(c.dx + r * 0.2, atas - r * 0.4, c.dx + r * 0.18, atas - r * 0.12,
-          c.dx, atas - r * 0.12)
-      ..cubicTo(c.dx - r * 0.18, atas - r * 0.12, c.dx - r * 0.2, atas - r * 0.4,
-          c.dx, atas - r * 0.62)
+      ..cubicTo(c.dx + r * 0.2, atas - r * 0.4, c.dx + r * 0.18,
+          atas - r * 0.12, c.dx, atas - r * 0.12)
+      ..cubicTo(c.dx - r * 0.18, atas - r * 0.12, c.dx - r * 0.2,
+          atas - r * 0.4, c.dx, atas - r * 0.62)
       ..close();
     canvas.drawPath(api, _isi(AppColors.hijauSedang));
   }

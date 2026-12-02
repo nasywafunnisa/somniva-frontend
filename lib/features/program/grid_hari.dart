@@ -46,9 +46,8 @@ class GridHari extends StatelessWidget {
     final selesai = store.selesai(hari);
     final terpilih = hari == dipilih;
 
-    final Color isi = selesai
-        ? AppColors.hijauTua
-        : (aktif ? Colors.white : AppColors.krim);
+    final Color isi =
+        selesai ? AppColors.hijauTua : (aktif ? Colors.white : AppColors.krim);
     final Color teks = selesai
         ? Colors.white
         : (aktif ? AppColors.hijauGelap : AppColors.teksSekunder);
@@ -68,23 +67,23 @@ class GridHari extends StatelessWidget {
           radius: 14,
           naik: 3,
           child: AspectRatio(
-          aspectRatio: rasio,
-          child: Container(
-            decoration: BoxDecoration(
-              color: isi,
-              borderRadius: BorderRadius.circular(14),
-              border: garis,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '$hari',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: teks,
+            aspectRatio: rasio,
+            child: Container(
+              decoration: BoxDecoration(
+                color: isi,
+                borderRadius: BorderRadius.circular(14),
+                border: garis,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                '$hari',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: teks,
+                ),
               ),
             ),
-          ),
           ),
         ),
       ),

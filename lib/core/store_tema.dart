@@ -64,7 +64,9 @@ class StoreTema extends ChangeNotifier {
 
   /// Keluar dari halaman Tampilan tanpa menyimpan: kembali ke yang tersimpan.
   void batalkan() {
-    if (_pilihan == _pilihanTersimpan && _otomatis == _otomatisTersimpan) return;
+    if (_pilihan == _pilihanTersimpan && _otomatis == _otomatisTersimpan) {
+      return;
+    }
     _pilihan = _pilihanTersimpan;
     _otomatis = _otomatisTersimpan;
     notifyListeners();

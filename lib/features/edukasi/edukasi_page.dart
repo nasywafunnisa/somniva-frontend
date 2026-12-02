@@ -31,7 +31,10 @@ class _EdukasiPageState extends State<EdukasiPage> {
     final tampilPilihan = _kategori == 'Semua' && _kata.trim().isEmpty;
     final pilihan = ArtikelTidur.pilihan;
     final daftar = tampilPilihan
-        ? [for (final a in hasil) if (a != pilihan) a]
+        ? [
+            for (final a in hasil)
+              if (a != pilihan) a
+          ]
         : hasil;
 
     return Scaffold(

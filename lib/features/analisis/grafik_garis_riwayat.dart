@@ -32,8 +32,8 @@ class _GarisPainter extends CustomPainter {
   final List<String> label;
   _GarisPainter(this.nilai, this.label);
 
-  void _teks(Canvas canvas, String t, double xTengah, double yAtas,
-      double lebarMax) {
+  void _teks(
+      Canvas canvas, String t, double xTengah, double yAtas, double lebarMax) {
     final tp = TextPainter(
       text: TextSpan(
         text: t,
@@ -83,7 +83,8 @@ class _GarisPainter extends CustomPainter {
       ..strokeWidth = 1.4;
     for (var i = 0; i < 3; i++) {
       final y = atas + (bawah - atas) * i / 2;
-      canvas.drawLine(Offset(sisi, y), Offset(size.width - sisi, y), garisBantu);
+      canvas.drawLine(
+          Offset(sisi, y), Offset(size.width - sisi, y), garisBantu);
     }
 
     // Garis skor

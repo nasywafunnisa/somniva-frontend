@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/store_tema.dart';
+import '../../shared/ikon_tema.dart';
 import '../../shared/logo_somniva.dart';
 
 // =============================================================================
@@ -292,15 +293,7 @@ class _KontenPane extends StatelessWidget {
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: StoreTema.instance.balik,
-                    child: const SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Icon(
-                        Icons.dark_mode_outlined,
-                        size: 20,
-                        color: AppColors.hijauGelap,
-                      ),
-                    ),
+                    child: const IkonTema(ukuran: 44),
                   ),
                 ),
               ),

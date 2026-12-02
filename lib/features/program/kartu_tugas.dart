@@ -58,7 +58,11 @@ class KartuTugas extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
-                    '${[0, 1, 2].where((i) => store.dicentang(hari, i)).length}/3 tugas',
+                    '${[
+                      0,
+                      1,
+                      2
+                    ].where((i) => store.dicentang(hari, i)).length}/3 tugas',
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,

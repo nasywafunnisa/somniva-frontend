@@ -138,8 +138,18 @@ class LaporanTidur {
   });
 
   static const List<String> _bulanPendek = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul',
-    'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
   ];
 
   static LaporanTidur buat(RentangLaporan rentang) {
@@ -159,8 +169,7 @@ class LaporanTidur {
     final entri = [for (final m in data) m.entri];
 
     // Rata-rata tiap faktor skor.
-    final jumlahFaktor =
-        HitungSkor.faktor(StoreTidur.instance.entri).length;
+    final jumlahFaktor = HitungSkor.faktor(StoreTidur.instance.entri).length;
     final total = List<int>.filled(jumlahFaktor, 0);
     final nama = <String>[];
     for (final e in entri) {

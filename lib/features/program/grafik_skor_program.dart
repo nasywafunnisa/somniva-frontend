@@ -9,7 +9,20 @@ class GrafikSkorProgram extends StatelessWidget {
 
   static const int skorAwal = 72;
   static const List<int> skor = [
-    75, 77, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90,
+    75,
+    77,
+    78,
+    79,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
   ];
 
   /// Rata-rata skor dari Hari 1 sampai [hari].

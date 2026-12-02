@@ -82,7 +82,8 @@ class _SebarPainter extends CustomPainter {
       ..color = const Color(0xFFEFEADC)
       ..strokeWidth = 1.2;
     for (final g in [60, 80, 100]) {
-      canvas.drawLine(Offset(kiri, y(g)), Offset(size.width - kanan, y(g)), grid);
+      canvas.drawLine(
+          Offset(kiri, y(g)), Offset(size.width - kanan, y(g)), grid);
       _teks(canvas, '$g', Offset(kiri - 12, y(g)), kanan: true);
     }
 
