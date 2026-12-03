@@ -201,9 +201,7 @@ class _RekomendasiWebState extends State<RekomendasiWeb> {
     final baris = <String>[
       'Target tidur ${DataContoh.targetJam} jam, dihitung mundur dari jam bangun ${Rekomendasi.jam(Rekomendasi.bangunMenit)}',
       Rekomendasi.kalimatRiwayat(),
-      StoreTidur.instance.sleepDebtMenit == 0
-          ? 'Tidak ada Sleep Debt, pertahankan jadwal tidurmu'
-          : '${Rekomendasi.judulDebt()} dicicil bertahap',
+      Rekomendasi.kalimatDebt(),
     ];
 
     return KartuSomniva(

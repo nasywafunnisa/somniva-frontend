@@ -328,26 +328,40 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
             ),
           ),
           const SizedBox(height: 14),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: _suasana.map((s) {
-              final aktif = s == _e.suasana;
-              return ChipHover(
-                aktif: aktif,
-                onTap: () => setState(() => _e = _e.salin(suasana: s)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                child: Text(
-                  s,
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    color: aktif ? Colors.white : AppColors.hijauGelap,
-                  ),
-                ),
+          // Layar sempit: 2 kolom sama lebar (2 atas, 2 bawah).
+          // Layar lebar: keempat pilihan sebaris.
+          LayoutBuilder(
+            builder: (context, box) {
+              final kolom = box.maxWidth >= 480 ? _suasana.length : 2;
+              final lebar =
+                  ((box.maxWidth - 10 * (kolom - 1)) / kolom).floorToDouble();
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: _suasana.map((s) {
+                  final aktif = s == _e.suasana;
+                  return SizedBox(
+                    width: lebar,
+                    child: ChipHover(
+                      aktif: aktif,
+                      onTap: () => setState(() => _e = _e.salin(suasana: s)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 14),
+                      child: Center(
+                        child: Text(
+                          s,
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: aktif ? Colors.white : AppColors.hijauGelap,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
               );
-            }).toList(),
+            },
           ),
           const SizedBox(height: 22),
           Row(

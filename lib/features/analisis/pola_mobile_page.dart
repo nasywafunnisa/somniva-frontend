@@ -5,13 +5,27 @@ import '../../core/korelasi.dart';
 import '../../core/store_tidur.dart';
 import '../../shared/tombol_somniva.dart';
 import 'kartu_korelasi.dart';
+import '../../core/store_profil.dart';
+import 'analisis_mati.dart';
 
 /// Pola & Korelasi untuk HP (desain: Mobile App UI 07). Dibuka dari Sleep Score.
 class PolaMobilePage extends StatelessWidget {
   const PolaMobilePage({super.key});
 
+  /// Saat izin "Analisis korelasi" dimatikan, kartu pola tidak dihitung
+  /// maupun ditampilkan; pengguna diberi penjelasan.
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: StoreProfil.instance,
+      builder: (context, _) => StoreProfil.instance.analisisKorelasi
+          ? _isi(context)
+          : const PolaMobileMati(),
+    );
+  }
+
+  /// Isi halaman saat analisis menyala.
+  Widget _isi(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.krimTerang,
       body: SafeArea(

@@ -133,8 +133,13 @@ class _TampilanPageState extends State<TampilanPage> {
     final aktif = t.pilihan == nilai;
     return Expanded(
       child: Material(
-        color: aktif ? AppColors.hijauTua : AppColors.krim,
-        borderRadius: BorderRadius.circular(26),
+        color: aktif ? AppColors.hijauTua : AppColors.hijauMuda,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(26),
+          side: BorderSide(
+            color: aktif ? AppColors.hijauTua : AppColors.hijauPastel,
+          ),
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(26),
           onTap: () => StoreTema.instance.pratinjau(pilihan: nilai),
@@ -254,12 +259,12 @@ class _TampilanPageState extends State<TampilanPage> {
           ),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: p.persen / 100,
-              minHeight: 10,
-              backgroundColor: AppColors.krim,
-              valueColor: const AlwaysStoppedAnimation(AppColors.hijauTua),
+              minHeight: 8,
+              backgroundColor: AppColors.hijauMuda,
+              valueColor: const AlwaysStoppedAnimation(AppColors.hijauSedang),
             ),
           ),
         ],

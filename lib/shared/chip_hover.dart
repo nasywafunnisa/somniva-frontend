@@ -33,10 +33,10 @@ class _ChipHoverState extends State<ChipHover> {
     final aktif = widget.aktif;
     final Color isi = aktif
         ? AppColors.hijauTua
-        : (_hover ? AppColors.hijauPastel : AppColors.krim);
+        : (_hover ? AppColors.hijauPastel : AppColors.hijauMuda);
     final Color garis = aktif
         ? AppColors.hijauTua
-        : (_hover ? AppColors.hijauSedang : AppColors.krim);
+        : (_hover ? AppColors.hijauSedang : AppColors.hijauPastel);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,

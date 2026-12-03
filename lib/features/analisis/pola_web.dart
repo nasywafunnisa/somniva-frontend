@@ -8,6 +8,8 @@ import '../../core/store_tidur.dart';
 import '../../shared/kartu_somniva.dart';
 import 'grafik_sebar.dart';
 import 'kartu_korelasi.dart';
+import '../../core/store_profil.dart';
+import 'analisis_mati.dart';
 
 /// Pola & Korelasi untuk WEB (desain: Website UI 05).
 class PolaWeb extends StatelessWidget {
@@ -16,8 +18,10 @@ class PolaWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: StoreTidur.instance,
-      builder: (context, _) => _isi(context),
+      listenable: Listenable.merge([StoreTidur.instance, StoreProfil.instance]),
+      builder: (context, _) => StoreProfil.instance.analisisKorelasi
+          ? _isi(context)
+          : const PolaWebMati(),
     );
   }
 

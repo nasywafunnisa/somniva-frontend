@@ -87,37 +87,55 @@ class DashboardMobile extends StatelessWidget {
                 const SizedBox(height: 14),
                 ListenableBuilder(
                   listenable: StoreWindDown.instance,
-                  builder: (context, _) => Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
+                  builder: (context, _) => Column(
                     children: [
-                      _Pil(
-                        'Wind-down ${StoreWindDown.instance.jumlah}/${StoreWindDown.instance.total}',
-                        () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                                builder: (_) => const WindDownPage()),
-                          );
-                        },
-                      ),
-                      _Pil('Napas & relaksasi', () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const LatihanRelaksasiPage(),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _Pil(
+                              'Wind-down ${StoreWindDown.instance.jumlah}/${StoreWindDown.instance.total}',
+                              () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                      builder: (_) => const WindDownPage()),
+                                );
+                              },
+                            ),
                           ),
-                        );
-                      }),
-                      _Pil('Edukasi', () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (_) => const EdukasiPage()),
-                        );
-                      }),
-                      _Pil('Ekspor PDF', () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const EksporPage()),
-                        );
-                      }),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _Pil('Napas & relaksasi', () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const LatihanRelaksasiPage(),
+                                ),
+                              );
+                            }),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _Pil('Edukasi', () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (_) => const EdukasiPage()),
+                              );
+                            }),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _Pil('Ekspor PDF', () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (_) => const EksporPage()),
+                              );
+                            }),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -437,15 +455,21 @@ class _Pil extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.krim,
-      borderRadius: BorderRadius.circular(26),
+      color: AppColors.hijauMuda,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(26),
+        side: const BorderSide(color: AppColors.hijauPastel),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(26),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        child: Container(
+          alignment: Alignment.center,
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Text(
             teks,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,

@@ -76,7 +76,11 @@ class Rekomendasi {
   }
 
   /// Kalimat dasar ke-2: pengaruh jam tidur terhadap skor.
+  /// Kalau izin "Rekomendasi pribadi" dimatikan, riwayat tidak dipakai.
   static String kalimatRiwayat() {
+    if (!StoreProfil.instance.rekomendasiPribadi) {
+      return 'Tidak dipakai karena "Rekomendasi pribadi" dimatikan';
+    }
     final s = selisihTidurAwal(StoreTidur.instance.riwayat);
     if (s == null) {
       return 'Catat lebih banyak malam untuk melihat pengaruh jam tidur';
@@ -87,14 +91,30 @@ class Rekomendasi {
 
   /// Judul dasar ke-3: Sleep Debt sekarang.
   static String judulDebt() {
+    if (!StoreProfil.instance.rekomendasiPribadi) {
+      return 'Sleep Debt tidak dipakai';
+    }
     final d = StoreTidur.instance.sleepDebtMenit;
     if (d == 0) return 'Tidak ada Sleep Debt';
     return 'Sleep Debt ${EntriTidur.formatDurasi(d)}';
   }
 
   static String ketDebt() {
+    if (!StoreProfil.instance.rekomendasiPribadi) {
+      return 'Aktifkan "Rekomendasi pribadi" di Profil untuk memakainya';
+    }
     return StoreTidur.instance.sleepDebtMenit == 0
         ? 'Pertahankan jadwal tidurmu'
         : 'Dicicil bertahap, bukan sekaligus';
+  }
+
+  /// Satu kalimat Sleep Debt untuk tampilan web.
+  static String kalimatDebt() {
+    if (!StoreProfil.instance.rekomendasiPribadi) {
+      return 'Sleep Debt tidak dipakai karena "Rekomendasi pribadi" dimatikan';
+    }
+    return StoreTidur.instance.sleepDebtMenit == 0
+        ? 'Tidak ada Sleep Debt, pertahankan jadwal tidurmu'
+        : '${judulDebt()} dicicil bertahap';
   }
 }
