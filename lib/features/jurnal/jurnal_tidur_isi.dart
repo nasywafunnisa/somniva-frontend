@@ -198,80 +198,190 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
 
   @override
   Widget build(BuildContext context) {
-    // Isi bisa digulir, tombol Simpan menempel di bawah.
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  FormatTanggal.panjang(DateTime.now(), tahun: false),
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.teksSekunder,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  'Jurnal Tidur',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                    color: AppColors.hijauGelap,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _kartuJam(
-                        'Waktu tidur',
-                        EntriTidur.formatJam(_e.tidur),
-                        _ubahTidur,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: _kartuJam(
-                        'Waktu bangun',
-                        EntriTidur.formatJam(_e.bangun),
-                        _ubahBangun,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Center(
-                  child: Text(
-                    'Lama tidur ${_e.durasiTeks}',
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.teksSekunder,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _kartuSuasana(context),
-                const SizedBox(height: 14),
-                _kartuKebiasaan(),
-              ],
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Layar lebar (web): dua kolom. Layar sempit (HP): satu kolom.
+        final lebar = box.maxWidth >= 900;
+        final tombol = TombolUtama(
+          teks: 'Simpan & lihat Sleep Score',
+          onTap: _simpan,
+        );
+        if (lebar) {
+          // Web: tombol ikut tergulir, tepat di bawah kartu.
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(0, 22, 0, 28),
+            child: _isiLebar(context, tombol),
+          );
+        }
+        // HP: isi bisa digulir, tombol Simpan menempel di bawah.
+        return Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                child: _isiSempit(context),
+              ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
+              child: tombol,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Tanggal dan judul halaman.
+  Widget _kepala() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          FormatTanggal.panjang(DateTime.now(), tahun: false),
+          style: const TextStyle(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w500,
+            color: AppColors.teksSekunder,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
-          child: TombolUtama(
-            teks: _menyimpan ? 'Menyimpan…' : 'Simpan & lihat Sleep Score',
-            onTap: _simpan,
+        const SizedBox(height: 2),
+        const Text(
+          'Jurnal Tidur',
+          style: TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+            color: AppColors.hijauGelap,
           ),
         ),
       ],
+    );
+  }
+
+  /// Susunan satu kolom (HP dan jendela sempit).
+  Widget _isiSempit(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _kepala(),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _kartuJam(
+                'Waktu tidur',
+                EntriTidur.formatJam(_e.tidur),
+                _ubahTidur,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: _kartuJam(
+                'Waktu bangun',
+                EntriTidur.formatJam(_e.bangun),
+                _ubahBangun,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: Text(
+            'Lama tidur ${_e.durasiTeks}',
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.teksSekunder,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _kartuSuasana(context),
+        const SizedBox(height: 14),
+        _kartuKebiasaan(),
+      ],
+    );
+  }
+
+  /// Susunan dua kolom (web, layar lebar).
+  Widget _isiLebar(BuildContext context, Widget tombol) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _kepala(),
+        const SizedBox(height: 22),
+        Row(
+          children: [
+            Expanded(
+              child: _kartuJam(
+                'Waktu tidur',
+                EntriTidur.formatJam(_e.tidur),
+                _ubahTidur,
+              ),
+            ),
+            const SizedBox(width: 18),
+            Expanded(
+              child: _kartuJam(
+                'Waktu bangun',
+                EntriTidur.formatJam(_e.bangun),
+                _ubahBangun,
+              ),
+            ),
+            const SizedBox(width: 18),
+            Expanded(child: _kartuLama()),
+          ],
+        ),
+        const SizedBox(height: 18),
+        // Dua kartu dipaksa sama tinggi supaya tepi bawahnya rata.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _kartuSuasana(context, sebaris: true)),
+              const SizedBox(width: 18),
+              Expanded(child: _kartuKebiasaan()),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Align(
+          alignment: Alignment.centerRight,
+          child: SizedBox(width: 340, child: tombol),
+        ),
+      ],
+    );
+  }
+
+  /// Kartu lama tidur (hanya di layout lebar), bentuknya sama dengan kartu jam.
+  Widget _kartuLama() {
+    return KartuSomniva(
+      warna: AppColors.hijauMuda,
+      radius: 26,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Lama tidur',
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+              color: AppColors.teksSekunder,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            _e.durasiTeks,
+            style: const TextStyle(
+              fontSize: 36,
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+              color: AppColors.hijauGelap,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -312,7 +422,27 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
     );
   }
 
-  Widget _kartuSuasana(BuildContext context) {
+  /// Satu chip pilihan suasana hati, teksnya di tengah.
+  Widget _chipSuasana(String s) {
+    final aktif = s == _e.suasana;
+    return ChipHover(
+      aktif: aktif,
+      onTap: () => setState(() => _e = _e.salin(suasana: s)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      child: Center(
+        child: Text(
+          s,
+          style: TextStyle(
+            fontSize: 15.5,
+            fontWeight: FontWeight.w700,
+            color: aktif ? Colors.white : AppColors.hijauGelap,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _kartuSuasana(BuildContext context, {bool sebaris = false}) {
     return KartuSomniva(
       radius: 28,
       padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
@@ -328,41 +458,30 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
             ),
           ),
           const SizedBox(height: 14),
-          // Layar sempit: 2 kolom sama lebar (2 atas, 2 bawah).
-          // Layar lebar: keempat pilihan sebaris.
-          LayoutBuilder(
-            builder: (context, box) {
-              final kolom = box.maxWidth >= 480 ? _suasana.length : 2;
-              final lebar =
-                  ((box.maxWidth - 10 * (kolom - 1)) / kolom).floorToDouble();
-              return Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: _suasana.map((s) {
-                  final aktif = s == _e.suasana;
-                  return SizedBox(
-                    width: lebar,
-                    child: ChipHover(
-                      aktif: aktif,
-                      onTap: () => setState(() => _e = _e.salin(suasana: s)),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 14),
-                      child: Center(
-                        child: Text(
-                          s,
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            color: aktif ? Colors.white : AppColors.hijauGelap,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              );
-            },
-          ),
+          // Web (sebaris): keempat chip sebaris. Selain itu 2 kolom sama lebar.
+          if (sebaris)
+            Row(
+              children: [
+                for (var i = 0; i < _suasana.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(child: _chipSuasana(_suasana[i])),
+                ],
+              ],
+            )
+          else
+            LayoutBuilder(
+              builder: (context, box) {
+                final lebar = ((box.maxWidth - 10) / 2).floorToDouble();
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: _suasana
+                      .map(
+                          (s) => SizedBox(width: lebar, child: _chipSuasana(s)))
+                      .toList(),
+                );
+              },
+            ),
           const SizedBox(height: 22),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -460,6 +579,8 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
       radius: 28,
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
       child: Column(
+        // Saat kartu dipaksa setinggi kartu di sebelahnya (web), jarak antarbaris melebar.
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Kafein
           Row(
