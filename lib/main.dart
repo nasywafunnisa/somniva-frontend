@@ -11,9 +11,12 @@ import 'core/servis_auth.dart';
 
 /// Ubah jadi true kalau ingin MELIHAT tampilan aplikasi (splash + onboarding)
 /// di Chrome saat pengembangan. Kembalikan ke false untuk versi web asli.
-const bool lihatSebagaiAplikasi = false;
+const bool lihatSebagaiAplikasi = true;
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Tema dibaca dulu supaya layar pertama sudah benar (tanpa berkedip terang).
+  await StoreTema.instance.muat();
   runApp(const SomnivaApp());
 }
 
@@ -25,7 +28,6 @@ class SomnivaApp extends StatefulWidget {
 }
 
 class _SomnivaAppState extends State<SomnivaApp> {
-  Timer? _jam;
   final GlobalKey<NavigatorState> _kunciNavigator = GlobalKey<NavigatorState>();
   final GlobalKey<ScaffoldMessengerState> _kunciPesan =
       GlobalKey<ScaffoldMessengerState>();
@@ -34,15 +36,10 @@ class _SomnivaAppState extends State<SomnivaApp> {
   void initState() {
     super.initState();
     ServisAuth.instance.sesiBerakhir.addListener(_kembaliKeMasuk);
-    // Cek tiap menit supaya "Otomatis saat malam" berganti sendiri.
-    _jam = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted && StoreTema.instance.otomatisMalam) setState(() {});
-    });
   }
 
   @override
   void dispose() {
-    _jam?.cancel();
     ServisAuth.instance.sesiBerakhir.removeListener(_kembaliKeMasuk);
     super.dispose();
   }

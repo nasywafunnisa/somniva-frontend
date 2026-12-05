@@ -5,7 +5,6 @@ import '../../core/store_tema.dart';
 import '../../core/store_tidur.dart';
 import '../../shared/kartu_somniva.dart';
 import '../../shared/ring_skor.dart';
-import '../../shared/saklar_somniva.dart';
 import '../../shared/tombol_somniva.dart';
 import '../profil/bagian_profil.dart';
 
@@ -101,8 +100,6 @@ class _TampilanPageState extends State<TampilanPage> {
                 _kartuSkor(),
                 const SizedBox(height: 14),
                 _kartuProgram(),
-                const SizedBox(height: 14),
-                _kartuOtomatis(t),
                 const SizedBox(height: 14),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8),
@@ -266,46 +263,6 @@ class _TampilanPageState extends State<TampilanPage> {
               backgroundColor: AppColors.hijauMuda,
               valueColor: const AlwaysStoppedAnimation(AppColors.hijauSedang),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _kartuOtomatis(StoreTema t) {
-    return KartuSomniva(
-      radius: 28,
-      padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Otomatis saat malam',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.hijauGelap,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'Aktif ${StoreTema.jamOtomatis}',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.teksSekunder,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          SaklarSomniva(
-            nilai: t.otomatisMalam,
-            onUbah: (v) => StoreTema.instance.pratinjau(otomatis: v),
           ),
         ],
       ),

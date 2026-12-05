@@ -1,81 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Pilihan tampilan: Terang, Gelap, atau mengikuti pengaturan perangkat.
 enum PilihanTema { terang, gelap, sistem }
 
-/// Pengaturan mode gelap (disimpan selama aplikasi terbuka).
-/// Hilang kalau halaman di-refresh. Penyimpanan permanen = tahap database.
+/// Pengaturan tampilan (terang/gelap/sistem).
+/// Disimpan di perangkat lewat shared_preferences, bukan di server: tema
+/// adalah preferensi per perangkat dan harus sudah benar sejak layar pertama,
+/// sebelum pengguna masuk. Bawaan untuk perangkat baru: mengikuti sistem.
 class StoreTema extends ChangeNotifier {
   StoreTema._();
   static final StoreTema instance = StoreTema._();
 
+  static const String _kunciPilihan = 'tema_pilihan';
+
   // Yang sedang tampil (bisa berupa pratinjau di halaman Tampilan).
-  PilihanTema _pilihan = PilihanTema.terang;
-  bool _otomatis = false;
+  PilihanTema _pilihan = PilihanTema.sistem;
 
   // Yang sudah disimpan.
-  PilihanTema _pilihanTersimpan = PilihanTema.terang;
-  bool _otomatisTersimpan = false;
+  PilihanTema _pilihanTersimpan = PilihanTema.sistem;
 
   bool _gelapTerakhir = false;
 
   PilihanTema get pilihan => _pilihan;
-  bool get otomatisMalam => _otomatis;
 
-  /// Jam otomatis gelap: 19:00 sampai 06:00.
-  static const String jamOtomatis = '19:00–06:00';
-
-  static bool _malam(DateTime t) => t.hour >= 19 || t.hour < 6;
-
-  /// Apakah sekarang harus tampil gelap.
-  bool gelapSekarang(Brightness perangkat, {DateTime? sekarang}) {
-    bool hasil;
-    if (_otomatis && _malam(sekarang ?? DateTime.now())) {
-      hasil = true;
-    } else {
-      switch (_pilihan) {
-        case PilihanTema.terang:
-          hasil = false;
-          break;
-        case PilihanTema.gelap:
-          hasil = true;
-          break;
-        case PilihanTema.sistem:
-          hasil = perangkat == Brightness.dark;
-          break;
-      }
+  /// Membaca pilihan tersimpan dari perangkat. Dipanggil sekali di main()
+  /// sebelum runApp. Kalau penyimpanan tidak bisa dibaca (mode privat, data
+  /// dibersihkan), tampilan memakai bawaan: mengikuti sistem.
+  Future<void> muat() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final nama = p.getString(_kunciPilihan);
+      _pilihan = PilihanTema.values.firstWhere(
+        (e) => e.name == nama,
+        orElse: () => PilihanTema.sistem,
+      );
+    } catch (_) {
+      // Dibiarkan memakai bawaan.
     }
+    _pilihanTersimpan = _pilihan;
+    notifyListeners();
+  }
+
+  /// Menulis pilihan ke perangkat. Kegagalan menulis tidak mengganggu
+  /// tampilan yang sedang berjalan.
+  Future<void> _tulis() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setString(_kunciPilihan, _pilihanTersimpan.name);
+    } catch (_) {
+      // Pilihan tetap berlaku sampai aplikasi ditutup.
+    }
+  }
+
+  /// Apakah sekarang harus tampil gelap. [perangkat] adalah kecerahan
+  /// yang dipakai sistem, dipakai saat pilihannya "Sistem".
+  bool gelapSekarang(Brightness perangkat) {
+    final hasil = switch (_pilihan) {
+      PilihanTema.terang => false,
+      PilihanTema.gelap => true,
+      PilihanTema.sistem => perangkat == Brightness.dark,
+    };
     _gelapTerakhir = hasil;
     return hasil;
   }
 
   /// Menampilkan pilihan langsung (belum disimpan).
-  void pratinjau({PilihanTema? pilihan, bool? otomatis}) {
-    _pilihan = pilihan ?? _pilihan;
-    _otomatis = otomatis ?? _otomatis;
+  void pratinjau({required PilihanTema pilihan}) {
+    _pilihan = pilihan;
     notifyListeners();
   }
 
-  /// "Simpan tampilan".
+  /// "Simpan tampilan": menjadikan pilihan sekarang permanen di perangkat.
   void simpan() {
     _pilihanTersimpan = _pilihan;
-    _otomatisTersimpan = _otomatis;
+    _tulis();
   }
 
   /// Keluar dari halaman Tampilan tanpa menyimpan: kembali ke yang tersimpan.
   void batalkan() {
-    if (_pilihan == _pilihanTersimpan && _otomatis == _otomatisTersimpan) {
+    if (_pilihan == _pilihanTersimpan) {
       return;
     }
     _pilihan = _pilihanTersimpan;
-    _otomatis = _otomatisTersimpan;
     notifyListeners();
   }
 
   /// Tombol bulan di web: bolak-balik Terang <-> Gelap, langsung disimpan.
   void balik() {
     _pilihan = _gelapTerakhir ? PilihanTema.terang : PilihanTema.gelap;
-    _otomatis = false;
     simpan();
     notifyListeners();
   }
