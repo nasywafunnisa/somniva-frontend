@@ -4,9 +4,9 @@ import '../../core/data_contoh.dart';
 import '../../core/store_program.dart';
 import '../../shared/kartu_somniva.dart';
 import '../../shared/tombol_somniva.dart';
-import '../../shared/util.dart';
 import 'grid_hari.dart';
 import 'kartu_tugas.dart';
+import '../relaksasi/latihan_relaksasi_page.dart';
 
 /// Program 14 Hari untuk HP (desain: Mobile App UI 08). Tab "Program".
 class ProgramMobile extends StatefulWidget {
@@ -101,7 +101,9 @@ class _ProgramMobileState extends State<ProgramMobile> {
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 14),
           child: TombolUtama(
             teks: 'Mulai latihan pernapasan',
-            onTap: () => tampilkanSegera(context, 'Latihan Relaksasi'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const LatihanRelaksasiPage()),
+            ),
           ),
         ),
       ],

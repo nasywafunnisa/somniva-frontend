@@ -74,11 +74,22 @@ class _SomnivaAppState extends State<SomnivaApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.terang,
           builder: (context, child) {
+            final mq = MediaQuery.of(context);
             final gelap = StoreTema.instance
                 .gelapSekarang(MediaQuery.platformBrightnessOf(context));
-            return FilterGelap(
-              aktif: gelap,
-              child: child ?? const SizedBox.shrink(),
+            return MediaQuery(
+              // Batasi pembesaran font sistem agar tata letak tidak pecah
+              // di HP yang layarnya sempit atau ukuran fontnya dinaikkan.
+              data: mq.copyWith(
+                textScaler: mq.textScaler.clamp(
+                  minScaleFactor: 0.9,
+                  maxScaleFactor: 1.1,
+                ),
+              ),
+              child: FilterGelap(
+                aktif: gelap,
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
           // Cek dulu apakah masih ada sesi login (supaya refresh tidak

@@ -16,27 +16,47 @@ class ChipRentangLaporan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 10,
-      children: [for (final r in RentangLaporan.values) _satu(r)],
+    return LayoutBuilder(
+      builder: (context, box) {
+        const semua = RentangLaporan.values;
+        // HP: tiga chip sebaris dan sama lebar. Web: tetap berderet biasa.
+        if (box.maxWidth < 520) {
+          return Row(
+            children: [
+              for (var i = 0; i < semua.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: _satu(semua[i], rata: true)),
+              ],
+            ],
+          );
+        }
+        return Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: [for (final r in semua) _satu(r)],
+        );
+      },
     );
   }
 
-  Widget _satu(RentangLaporan r) {
+  Widget _satu(RentangLaporan r, {bool rata = false}) {
     final aktif = r == nilai;
+    final teks = Text(
+      r.label,
+      maxLines: 1,
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: aktif ? Colors.white : AppColors.hijauGelap,
+      ),
+    );
     return ChipHover(
       aktif: aktif,
       onTap: () => onPilih(r),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-      child: Text(
-        r.label,
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: aktif ? Colors.white : AppColors.hijauGelap,
-        ),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: rata ? 6 : 22, vertical: 14),
+      child: rata
+          ? Center(child: FittedBox(fit: BoxFit.scaleDown, child: teks))
+          : teks,
     );
   }
 }

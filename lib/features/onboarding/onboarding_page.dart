@@ -6,9 +6,10 @@ import '../auth/register_page.dart';
 import 'ilustrasi_onboarding.dart';
 
 class _IsiHalaman {
+  final String label;
   final String judul;
   final String deskripsi;
-  const _IsiHalaman(this.judul, this.deskripsi);
+  const _IsiHalaman(this.label, this.judul, this.deskripsi);
 }
 
 /// Onboarding 3 halaman (desain: 02 Onboarding).
@@ -25,14 +26,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   static const List<_IsiHalaman> _isi = [
     _IsiHalaman(
+      'POLA TIDUR',
       'Pahami pola tidurmu, bukan sekadar jamnya',
       'Catat kebiasaan harian, lihat hubungannya dengan kualitas tidur, lalu ikuti program kecil yang terarah.',
     ),
     _IsiHalaman(
+      'SLEEP SCORE',
       'Lihat skor dan utang tidurmu',
       'Sleep Score dan Sleep Debt menunjukkan seberapa cukup tidurmu, dan faktor apa yang paling memengaruhinya.',
     ),
     _IsiHalaman(
+      'PROGRAM 14 HARI',
       'Ikuti program 14 hari yang ringan',
       'Langkah kecil tiap malam: rutinitas wind-down, pengingat tidur, dan latihan relaksasi.',
     ),
@@ -155,6 +159,16 @@ class _OnboardingPageState extends State<OnboardingPage> {
       children: [
         Expanded(child: IlustrasiOnboarding(halaman: i)),
         const SizedBox(height: 22),
+        Text(
+          isi.label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.6,
+            color: AppColors.hijauSedang,
+          ),
+        ),
+        const SizedBox(height: 10),
         Text(
           isi.judul,
           style: const TextStyle(

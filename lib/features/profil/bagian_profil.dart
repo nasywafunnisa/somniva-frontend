@@ -179,21 +179,29 @@ class _FormProfilState extends State<FormProfil> {
             ),
           ),
           const SizedBox(height: 18),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 10,
-            children: [
-              const Text(
-                'Target tidur',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.teksSekunder,
-                ),
+          const Text(
+            'Target tidur',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: AppColors.teksSekunder,
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Tiga pilihan sama lebar; di web lebarnya dibatasi supaya tidak melar.
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: Row(
+                children: [
+                  for (final j in const [7, 8, 9]) ...[
+                    if (j != 7) const SizedBox(width: 10),
+                    Expanded(child: _chipTarget(j)),
+                  ],
+                ],
               ),
-              for (final j in const [7, 8, 9]) _chipTarget(j),
-            ],
+            ),
           ),
           const SizedBox(height: 20),
           Align(
@@ -234,13 +242,15 @@ class _FormProfilState extends State<FormProfil> {
         borderRadius: BorderRadius.circular(999),
         onTap: () => setState(() => _target = jam),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-          child: Text(
-            '$jam jam',
-            style: TextStyle(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w600,
-              color: aktif ? Colors.white : AppColors.hijauGelap,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+          child: Center(
+            child: Text(
+              '$jam jam',
+              style: TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w600,
+                color: aktif ? Colors.white : AppColors.hijauGelap,
+              ),
             ),
           ),
         ),

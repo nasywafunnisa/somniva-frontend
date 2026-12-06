@@ -2,181 +2,603 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 
-/// Kartu hijau pastel berisi ilustrasi. [halaman] 0, 1, atau 2.
-class IlustrasiOnboarding extends StatelessWidget {
+/// Ilustrasi halaman onboarding. [halaman] 0, 1, atau 2.
+///
+/// Latarnya gradien hijau lembut dengan cincin tipis dan bukit samar.
+/// Di tengahnya satu kartu "pratinjau" yang meniru isi aplikasi sebenarnya
+/// (grafik tidur, Sleep Score, Program 14 Hari), jadi pengguna melihat apa
+/// yang akan mereka dapatkan. Gerakannya sedikit: kartu naik pelan saat muncul,
+/// isinya tergambar, lalu melayang sangat pelan.
+class IlustrasiOnboarding extends StatefulWidget {
   final int halaman;
   const IlustrasiOnboarding({super.key, required this.halaman});
 
   @override
+  State<IlustrasiOnboarding> createState() => _IlustrasiOnboardingState();
+}
+
+class _IlustrasiOnboardingState extends State<IlustrasiOnboarding>
+    with TickerProviderStateMixin {
+  late final AnimationController _masuk;
+  late final AnimationController _ulang;
+
+  @override
+  void initState() {
+    super.initState();
+    _masuk = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..forward();
+    _ulang = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3600),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _masuk.dispose();
+    _ulang.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.hijauPastel,
-        borderRadius: BorderRadius.circular(32),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(32),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppColors.hijauPastel, AppColors.hijauMuda],
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(child: CustomPaint(painter: _LatarPainter())),
+            LayoutBuilder(
+              builder: (context, box) {
+                final lebarKartu = math.min(box.maxWidth * 0.82, 310.0);
+                return AnimatedBuilder(
+                  animation: Listenable.merge([_masuk, _ulang]),
+                  builder: (context, _) {
+                    final t = Curves.easeOutCubic.transform(_masuk.value);
+                    // Melayang +-3 px, siklus 6 detik.
+                    final dy = 3 * math.sin(2 * math.pi * _ulang.value * 600);
+                    return Center(
+                      child: Opacity(
+                        opacity: t.clamp(0.0, 1.0),
+                        child: Transform.translate(
+                          offset: Offset(0, (1 - t) * 18 + dy),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SizedBox(
+                              width: lebarKartu,
+                              child: _kartu(t),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ],
+        ),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: CustomPaint(
-          painter: _IlustrasiPainter(halaman),
-          child: const SizedBox.expand(),
+    );
+  }
+
+  /// Isi kartu sesuai halaman. [t] adalah kemajuan animasi masuk (0..1).
+  Widget _kartu(double t) {
+    switch (widget.halaman) {
+      case 0:
+        return _bungkus(_isiGrafik(t));
+      case 1:
+        return _bungkus(_isiSkor(t));
+      default:
+        return _bungkus(_isiProgram(t));
+    }
+  }
+
+  /// Kartu putih dengan tepi tipis dan bayangan lembut.
+  Widget _bungkus(Widget isi) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFEFEADC)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F2F3A2B),
+            blurRadius: 28,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: isi,
+    );
+  }
+
+  static const TextStyle _gayaKecil = TextStyle(
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
+    color: AppColors.teksSekunder,
+  );
+
+  // ---------------------------------------------------------------------------
+  // Halaman 1: grafik tidur 7 hari
+  // ---------------------------------------------------------------------------
+
+  Widget _isiGrafik(double t) {
+    const hari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Rata-rata tidur 7 hari', style: _gayaKecil),
+                  SizedBox(height: 2),
+                  Text(
+                    '7j 20m',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                      color: AppColors.hijauGelap,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: const BoxDecoration(
+                color: AppColors.hijauMuda,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.dark_mode_outlined,
+                size: 20,
+                color: AppColors.hijauTua,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 84,
+          width: double.infinity,
+          child: CustomPaint(painter: _KurvaPainter(t)),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final h in hari)
+              Text(
+                h,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.teksSekunder,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Halaman 2: Sleep Score
+  // ---------------------------------------------------------------------------
+
+  Widget _isiSkor(double t) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 86,
+          height: 86,
+          child: CustomPaint(
+            painter: _CincinPainter(nilai: 0.82, progres: t),
+            child: const Center(
+              child: Text(
+                '82',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.hijauGelap,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Sleep Score', style: _gayaKecil),
+              const SizedBox(height: 2),
+              const Text(
+                'Baik',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                  color: AppColors.hijauGelap,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _barisKecil('Sleep Debt', '1j 20m'),
+              const SizedBox(height: 6),
+              _barisKecil('Konsistensi', '88%'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Satu baris keterangan kecil. Label boleh menyusut kalau tempatnya sempit,
+  /// nilainya tetap utuh di kanan.
+  Widget _barisKecil(String label, String nilai) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _gayaKecil,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          nilai,
+          maxLines: 1,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: AppColors.hijauGelap,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Halaman 3: Program 14 Hari
+  // ---------------------------------------------------------------------------
+
+  Widget _isiProgram(double t) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Program 14 Hari',
+              style: TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.hijauGelap,
+              ),
+            ),
+            Text('Hari 5 dari 14', style: _gayaKecil),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: 5 / 14 * t,
+            minHeight: 8,
+            backgroundColor: AppColors.hijauMuda,
+            valueColor: const AlwaysStoppedAnimation(AppColors.hijauSedang),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _barisHari(0, t),
+        const SizedBox(height: 10),
+        _barisHari(7, t),
+        const SizedBox(height: 12),
+        const Text('Hari ini: jeda sebelum tidur', style: _gayaKecil),
+      ],
+    );
+  }
+
+  /// Tujuh lingkaran hari berurutan mulai dari indeks [awal] (0 atau 7).
+  /// Empat hari pertama selesai, hari ke-5 adalah hari ini.
+  Widget _barisHari(int awal, double t) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (var i = awal; i < awal + 7; i++)
+          Opacity(
+            opacity: ((t * 16) - i).clamp(0.0, 1.0),
+            child: _lingkaranHari(i),
+          ),
+      ],
+    );
+  }
+
+  Widget _lingkaranHari(int i) {
+    const ukuran = 28.0;
+    if (i < 4) {
+      return Container(
+        width: ukuran,
+        height: ukuran,
+        decoration: const BoxDecoration(
+          color: AppColors.hijauTua,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.check_rounded, size: 16, color: Colors.white),
+      );
+    }
+    if (i == 4) {
+      return Container(
+        width: ukuran,
+        height: ukuran,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.hijauSedang, width: 2),
+        ),
+        child: const Text(
+          '5',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: AppColors.hijauTua,
+          ),
+        ),
+      );
+    }
+    return Container(
+      width: ukuran,
+      height: ukuran,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.hijauMuda,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        '${i + 1}',
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: AppColors.teksSekunder,
         ),
       ),
     );
   }
 }
 
-class _IlustrasiPainter extends CustomPainter {
-  final int halaman;
-  _IlustrasiPainter(this.halaman);
+// =============================================================================
+// Latar: sorotan lembut, cincin tipis, titik, dan bukit samar
+// =============================================================================
+
+class _LatarPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final u = math.min(w, h);
+    final c = Offset(w / 2, h * 0.46);
+
+    // Sorotan putih lembut di belakang kartu.
+    final sorot = Rect.fromCircle(center: c, radius: u * 0.62);
+    canvas.drawCircle(
+      c,
+      u * 0.62,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [Colors.white.withAlpha(120), Colors.white.withAlpha(0)],
+        ).createShader(sorot),
+    );
+
+    // Cincin konsentris tipis.
+    final garis = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = AppColors.hijauSedang.withAlpha(34);
+    for (final r in const [0.34, 0.46, 0.58]) {
+      canvas.drawCircle(c, u * r, garis);
+    }
+
+    // Tiga titik kecil di cincin.
+    final titik = Paint()..color = AppColors.hijauSedang.withAlpha(130);
+    const penanda = [
+      [-40.0, 0.46, 3.0],
+      [200.0, 0.58, 2.5],
+      [110.0, 0.34, 2.5],
+    ];
+    for (final p in penanda) {
+      final a = p[0] * math.pi / 180;
+      canvas.drawCircle(
+        c + Offset(math.cos(a), math.sin(a)) * (u * p[1]),
+        p[2],
+        titik,
+      );
+    }
+
+    // Dua bukit samar di dasar.
+    final belakang = Path()
+      ..moveTo(0, h * 0.84)
+      ..cubicTo(w * 0.25, h * 0.74, w * 0.55, h * 0.92, w, h * 0.80)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(
+      belakang,
+      Paint()..color = AppColors.krimTerang.withAlpha(90),
+    );
+    final depan = Path()
+      ..moveTo(0, h * 0.92)
+      ..cubicTo(w * 0.30, h * 0.84, w * 0.60, h * 1.0, w, h * 0.90)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(
+      depan,
+      Paint()..color = AppColors.krimTerang.withAlpha(150),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// =============================================================================
+// Kurva grafik tidur (halaman 1)
+// =============================================================================
+
+class _KurvaPainter extends CustomPainter {
+  /// Kemajuan menggambar 0..1 (kurva tergambar dari kiri ke kanan).
+  final double progres;
+  _KurvaPainter(this.progres);
+
+  /// Tinggi relatif tiap hari (0 = atas, 1 = bawah).
+  static const List<double> _nilai = [0.55, 0.42, 0.62, 0.35, 0.50, 0.30, 0.22];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final u = math.min(size.width, size.height); // satuan ukuran
-    final c = Offset(size.width / 2, size.height / 2);
+    final w = size.width;
+    final h = size.height;
 
-    // Lingkaran krim di tengah
-    canvas.drawCircle(c, u * 0.27, Paint()..color = AppColors.krim);
-
-    switch (halaman) {
-      case 0:
-        _halaman1(canvas, c, u);
-        break;
-      case 1:
-        _halaman2(canvas, c, u);
-        break;
-      default:
-        _halaman3(canvas, c, u);
+    // Tiga garis bantu samar.
+    final bantu = Paint()
+      ..strokeWidth = 1
+      ..color = AppColors.hijauSedang.withAlpha(28);
+    for (var i = 0; i < 3; i++) {
+      final y = h * (0.15 + i * 0.35);
+      canvas.drawLine(Offset(0, y), Offset(w, y), bantu);
     }
-  }
 
-  // Halaman 1: gelombang pola tidur + bulan kecil
-  void _halaman1(Canvas canvas, Offset c, double u) {
-    Offset p(double x, double y) => Offset(c.dx + x * u, c.dy + y * u);
+    final titik = <Offset>[
+      for (var i = 0; i < _nilai.length; i++)
+        Offset(w * i / (_nilai.length - 1), h * _nilai[i]),
+    ];
 
-    final gelombang = Path()
-      ..moveTo(p(-0.38, 0.19).dx, p(-0.38, 0.19).dy)
-      ..cubicTo(p(-0.30, 0.08).dx, p(-0.30, 0.08).dy, p(-0.18, 0.12).dx,
-          p(-0.18, 0.12).dy, p(-0.08, 0.14).dx, p(-0.08, 0.14).dy)
-      ..cubicTo(p(0.05, 0.17).dx, p(0.05, 0.17).dy, p(0.10, -0.03).dx,
-          p(0.10, -0.03).dy, p(0.18, -0.035).dx, p(0.18, -0.035).dy)
-      ..cubicTo(p(0.26, -0.04).dx, p(0.26, -0.04).dy, p(0.33, 0.02).dx,
-          p(0.33, 0.02).dy, p(0.38, 0.065).dx, p(0.38, 0.065).dy);
+    // Kurva halus: tiap ruas berupa kurva S antara dua titik berurutan.
+    final garis = Path()..moveTo(titik.first.dx, titik.first.dy);
+    for (var i = 0; i < titik.length - 1; i++) {
+      final a = titik[i];
+      final b = titik[i + 1];
+      final tengah = (a.dx + b.dx) / 2;
+      garis.cubicTo(tengah, a.dy, tengah, b.dy, b.dx, b.dy);
+    }
+    final area = Path.from(garis)
+      ..lineTo(titik.last.dx, h)
+      ..lineTo(titik.first.dx, h)
+      ..close();
+
+    // Semua digambar di dalam klip yang melebar sesuai kemajuan.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(-4, -4, (w + 8) * progres, h + 8));
     canvas.drawPath(
-      gelombang,
+      area,
       Paint()
-        ..color = AppColors.hijauSedang
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = u * 0.022
-        ..strokeCap = StrokeCap.round,
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.hijauSedang.withAlpha(70),
+            AppColors.hijauSedang.withAlpha(0),
+          ],
+        ).createShader(Offset.zero & size),
     );
-
-    _bulanKecil(canvas, p(0.17, -0.14), u);
-    final titik = Paint()..color = AppColors.hijauSedang;
-    canvas.drawCircle(p(-0.17, -0.12), u * 0.014, titik);
-    canvas.drawCircle(p(-0.24, 0.0), u * 0.010, titik);
+    canvas.drawPath(
+      garis,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round
+        ..color = AppColors.hijauSedang,
+    );
+    for (var i = 0; i < titik.length; i++) {
+      final terakhir = i == titik.length - 1;
+      if (terakhir) {
+        canvas.drawCircle(
+          titik[i],
+          9,
+          Paint()..color = AppColors.hijauSedang.withAlpha(50),
+        );
+      }
+      canvas.drawCircle(
+          titik[i], terakhir ? 5 : 3.6, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        titik[i],
+        terakhir ? 5 : 3.6,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = terakhir ? AppColors.hijauTua : AppColors.hijauSedang,
+      );
+    }
+    canvas.restore();
   }
 
-  // Halaman 2: cincin skor 82
-  void _halaman2(Canvas canvas, Offset c, double u) {
-    final r = u * 0.185;
-    final lebar = u * 0.045;
-    final rect = Rect.fromCircle(center: c, radius: r);
+  @override
+  bool shouldRepaint(covariant _KurvaPainter old) => old.progres != progres;
+}
 
+// =============================================================================
+// Cincin Sleep Score (halaman 2)
+// =============================================================================
+
+class _CincinPainter extends CustomPainter {
+  final double nilai; // 0..1
+  final double progres; // kemajuan animasi masuk 0..1
+  _CincinPainter({required this.nilai, required this.progres});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const tebal = 10.0;
+    final rect = Rect.fromCircle(
+      center: size.center(Offset.zero),
+      radius: size.width / 2 - tebal / 2,
+    );
     canvas.drawArc(
       rect,
       0,
       math.pi * 2,
       false,
       Paint()
-        ..color = AppColors.hijauPastel
         ..style = PaintingStyle.stroke
-        ..strokeWidth = lebar,
+        ..strokeWidth = tebal
+        ..color = AppColors.hijauMuda,
     );
     canvas.drawArc(
       rect,
       -math.pi / 2,
-      math.pi * 2 * 0.82,
+      math.pi * 2 * nilai * progres,
       false,
       Paint()
-        ..color = AppColors.hijauSedang
         ..style = PaintingStyle.stroke
-        ..strokeWidth = lebar
-        ..strokeCap = StrokeCap.round,
-    );
-
-    final tp = TextPainter(
-      text: TextSpan(
-        text: '82',
-        style: TextStyle(
-          fontFamily: 'PlusJakartaSans',
-          fontWeight: FontWeight.w800,
-          fontSize: u * 0.15,
-          color: AppColors.hijauGelap,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
-
-    _bulanKecil(canvas, Offset(c.dx + u * 0.20, c.dy - u * 0.17), u);
-    final titik = Paint()..color = AppColors.hijauSedang;
-    canvas.drawCircle(
-        Offset(c.dx - u * 0.22, c.dy - u * 0.16), u * 0.014, titik);
-    canvas.drawCircle(
-        Offset(c.dx + u * 0.24, c.dy + u * 0.17), u * 0.010, titik);
-  }
-
-  // Halaman 3: 14 titik program, 5 sudah terisi
-  void _halaman3(Canvas canvas, Offset c, double u) {
-    final jarak = u * 0.062;
-    final radius = u * 0.021;
-    final aktif = Paint()..color = AppColors.hijauTua;
-    final mati = Paint()..color = AppColors.titikMati;
-
-    for (var baris = 0; baris < 2; baris++) {
-      for (var kolom = 0; kolom < 7; kolom++) {
-        final indeks = baris * 7 + kolom;
-        final x = c.dx + (kolom - 3) * jarak;
-        final y = c.dy + (baris == 0 ? 0.02 : 0.10) * u;
-        canvas.drawCircle(Offset(x, y), radius, indeks < 5 ? aktif : mati);
-      }
-    }
-
-    // Bulan sabit di atas titik
-    _sabit(
-        canvas, Offset(c.dx, c.dy - u * 0.10), u * 0.07, AppColors.hijauSedang);
-
-    _bulanKecil(canvas, Offset(c.dx + u * 0.20, c.dy - u * 0.17), u);
-    final titik = Paint()..color = AppColors.hijauSedang;
-    canvas.drawCircle(
-        Offset(c.dx - u * 0.22, c.dy - u * 0.14), u * 0.014, titik);
-    canvas.drawCircle(
-        Offset(c.dx - u * 0.25, c.dy + u * 0.02), u * 0.010, titik);
-  }
-
-  // Bulan gelap dengan lingkaran krim di sisi kanan atasnya (seperti desain)
-  void _bulanKecil(Canvas canvas, Offset pusat, double u) {
-    canvas.drawCircle(pusat, u * 0.067, Paint()..color = AppColors.hijauTua);
-    canvas.drawCircle(
-      pusat.translate(u * 0.027, -u * 0.012),
-      u * 0.058,
-      Paint()..color = AppColors.krim,
-    );
-  }
-
-  void _sabit(Canvas canvas, Offset pusat, double r, Color warna) {
-    final besar = Path()..addOval(Rect.fromCircle(center: pusat, radius: r));
-    final potong = Path()
-      ..addOval(Rect.fromCircle(
-        center: pusat.translate(r * 0.42, -r * 0.26),
-        radius: r * 0.8,
-      ));
-    canvas.drawPath(
-      Path.combine(PathOperation.difference, besar, potong),
-      Paint()..color = warna,
+        ..strokeWidth = tebal
+        ..strokeCap = StrokeCap.round
+        ..color = AppColors.hijauSedang,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _IlustrasiPainter old) => old.halaman != halaman;
+  bool shouldRepaint(covariant _CincinPainter old) =>
+      old.progres != progres || old.nilai != nilai;
 }

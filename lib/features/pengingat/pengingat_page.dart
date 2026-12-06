@@ -232,14 +232,20 @@ class _PengingatPageState extends State<PengingatPage> {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              Rekomendasi.jam(menit),
-              style: const TextStyle(
-                fontSize: 38,
-                fontWeight: FontWeight.w800,
-                height: 1.1,
-                letterSpacing: -0.5,
-                color: AppColors.hijauGelap,
+            // Satu baris, mengecil sendiri kalau kartu sempit.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                Rekomendasi.jam(menit),
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 38,
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                  letterSpacing: -0.5,
+                  color: AppColors.hijauGelap,
+                ),
               ),
             ),
           ],

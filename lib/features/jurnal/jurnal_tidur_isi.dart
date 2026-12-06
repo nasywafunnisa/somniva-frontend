@@ -371,13 +371,18 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            _e.durasiTeks,
-            style: const TextStyle(
-              fontSize: 36,
-              fontWeight: FontWeight.w800,
-              height: 1.15,
-              color: AppColors.hijauGelap,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              _e.durasiTeks,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.w800,
+                height: 1.15,
+                color: AppColors.hijauGelap,
+              ),
             ),
           ),
         ],
@@ -406,13 +411,20 @@ class _JurnalTidurIsiState extends State<JurnalTidurIsi> {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                nilai,
-                style: const TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.w800,
-                  height: 1.15,
-                  color: AppColors.hijauGelap,
+              // Angka jam dikunci satu baris dan mengecil sendiri kalau
+              // kartunya sempit, supaya "23:00" tidak terpecah.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  nilai,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 36,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                    color: AppColors.hijauGelap,
+                  ),
                 ),
               ),
             ],
