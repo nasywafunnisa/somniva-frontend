@@ -6,35 +6,55 @@ import '../../../shared/kartu_somniva.dart';
 
 /// Isi Dashboard Admin (desain revisi: Dashboard web admin).
 /// Hanya data agregat, tidak ada data pribadi pengguna.
-class DashboardAdmin extends StatelessWidget {
+class DashboardAdmin extends StatefulWidget {
   const DashboardAdmin({super.key});
 
   @override
+  State<DashboardAdmin> createState() => _DashboardAdminState();
+}
+
+class _DashboardAdminState extends State<DashboardAdmin> {
+  @override
+  void initState() {
+    super.initState();
+    StoreStatistikAdmin.instance.muat();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: StoreStatistikAdmin.instance,
+      builder: (context, _) => _isi(StoreStatistikAdmin.instance),
+    );
+  }
+
+  Widget _isi(StoreStatistikAdmin s) {
     final stat = <Widget>[
       _KartuStatAdmin(
         label: 'Total pengguna',
         ikon: Icons.people_outline_rounded,
-        nilai: DataAdmin.ribuan(DataAdmin.totalPengguna),
-        ket: '+${DataAdmin.ribuan(DataAdmin.penggunaBaruBulanIni)} bulan ini',
+        nilai: DataAdmin.ribuan(s.totalPengguna),
+        ket: '+${DataAdmin.ribuan(s.penggunaBaruBulanIni)} bulan ini',
       ),
       _KartuStatAdmin(
         label: 'Aktif 7 hari',
         ikon: Icons.monitor_heart_outlined,
-        nilai: DataAdmin.ribuan(DataAdmin.aktif7Hari),
-        ket: '${DataAdmin.persenAktif}% dari total',
+        nilai: DataAdmin.ribuan(s.aktif7Hari),
+        ket: '${s.persenAktif}% dari total',
       ),
       _KartuStatAdmin(
         label: 'Artikel terbit',
         ikon: Icons.article_outlined,
-        nilai: '${DataAdmin.artikelTerbit}',
-        ket: '${DataAdmin.artikelDraf} draf menunggu',
+        nilai: '${s.artikelTerbit}',
+        ket: '${s.artikelDraf} draf menunggu',
       ),
       _KartuStatAdmin(
         label: 'Peserta program',
         ikon: Icons.check_rounded,
-        nilai: DataAdmin.ribuan(DataAdmin.pesertaProgram),
-        ket: '${DataAdmin.programTerbanyak} terbanyak',
+        nilai: DataAdmin.ribuan(s.pesertaProgram),
+        ket: s.programTerbanyak == null
+            ? 'Belum ada peserta'
+            : '${s.programTerbanyak} terbanyak',
       ),
     ];
 
@@ -42,7 +62,8 @@ class DashboardAdmin extends StatelessWidget {
       builder: (context, box) {
         final sempit = box.maxWidth < 900;
 
-        final grafik = const _KartuPendaftar();
+        // Tanpa "const" supaya ikut dibangun ulang saat data statistik berubah.
+        final grafik = _KartuPendaftar();
         final program = const _KartuPenyelesaian();
 
         return Column(
@@ -73,7 +94,7 @@ class DashboardAdmin extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 20),
-            const _KartuArtikelPopuler(),
+            _KartuArtikelPopuler(),
           ],
         );
       },
@@ -240,8 +261,8 @@ class _KartuPendaftar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = DataAdmin.pendaftar7Hari;
-    final label = DataAdmin.labelHari7;
+    final data = StoreStatistikAdmin.instance.pendaftar7Hari;
+    final label = StoreStatistikAdmin.instance.labelHari7;
     final total = data.reduce((a, b) => a + b);
     final rata = (total / data.length).round();
     var puncak = 0;
@@ -587,7 +608,7 @@ class _KartuArtikelPopuler extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = DataAdmin.artikelPopuler;
+    final data = StoreStatistikAdmin.instance.artikelPopuler;
     var maks = 1;
     for (final a in data) {
       if (a.baca > maks) maks = a.baca;

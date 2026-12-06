@@ -170,12 +170,15 @@ class StorePenggunaAdmin extends ChangeNotifier {
   static final StorePenggunaAdmin instance = StorePenggunaAdmin._();
 
   List<AkunPengguna> _daftar = [];
+  int total = 0;
 
   Future<void> muat() async {
     try {
       final res = await ApiAdmin.get('/admin/pengguna');
       if (res.statusCode != 200) return;
-      final data = jsonDecode(res.body)['data'] as List;
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      final data = body['data'] as List;
+      total = body['total'] as int? ?? data.length;
       _daftar = data.map((j) {
         final daftar = DateTime.parse(j['daftar'] as String);
         final terakhir = j['terakhir_masuk'] != null
@@ -209,7 +212,7 @@ class StorePenggunaAdmin extends ChangeNotifier {
     }).toList();
   }
 
-    void ubahStatus(int id, bool aktif) {
+  void ubahStatus(int id, bool aktif) {
     final i = _daftar.indexWhere((a) => a.id == id);
     if (i < 0) return;
     _daftar[i] = _daftar[i].salinDengan(aktif: aktif);
@@ -225,5 +228,54 @@ class StorePenggunaAdmin extends ChangeNotifier {
     } catch (_) {
       await muat();
     }
+  }
+}
+
+/// Statistik Dashboard dari API (/admin/statistik).
+class StoreStatistikAdmin extends ChangeNotifier {
+  StoreStatistikAdmin._();
+  static final StoreStatistikAdmin instance = StoreStatistikAdmin._();
+
+  int totalPengguna = 0;
+  int penggunaBaruBulanIni = 0;
+  int aktif7Hari = 0;
+  int artikelTerbit = 0;
+  int artikelDraf = 0;
+  int pesertaProgram = 0;
+  String? programTerbanyak;
+  List<int> pendaftar7Hari = List<int>.filled(7, 0);
+  List<String> labelHari7 = DataAdmin.labelHari7;
+  List<ArtikelPopuler> artikelPopuler = [];
+
+  int get persenAktif =>
+      totalPengguna == 0 ? 0 : (aktif7Hari * 100 / totalPengguna).round();
+
+  Future<void> muat() async {
+    try {
+      final res = await ApiAdmin.get('/admin/statistik');
+      if (res.statusCode != 200) return;
+      final j = jsonDecode(res.body) as Map<String, dynamic>;
+      const nama = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      final hari = (j['pendaftar_7_hari'] as List).cast<Map<String, dynamic>>();
+
+      totalPengguna = j['total_pengguna'] as int;
+      penggunaBaruBulanIni = j['pengguna_baru_bulan_ini'] as int;
+      aktif7Hari = j['aktif_7_hari'] as int;
+      artikelTerbit = j['artikel_terbit'] as int;
+      artikelDraf = j['artikel_draf'] as int;
+      pesertaProgram = j['peserta_program'] as int;
+      programTerbanyak = j['program_terbanyak'] as String?;
+      pendaftar7Hari = [for (final h in hari) h['jumlah'] as int];
+      labelHari7 = [
+        for (final h in hari)
+          nama[DateTime.parse(h['tanggal'] as String).weekday - 1],
+      ];
+      artikelPopuler = [
+        for (final a in (j['artikel_populer'] as List))
+          ArtikelPopuler(a['judul'] as String, a['kategori'] as String,
+              a['dibaca'] as int),
+      ];
+      notifyListeners();
+    } catch (_) {}
   }
 }

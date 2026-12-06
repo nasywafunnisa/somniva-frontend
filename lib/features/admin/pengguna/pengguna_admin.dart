@@ -43,7 +43,8 @@ class _PenggunaAdminState extends State<PenggunaAdmin> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: const Text(
             'Nonaktifkan akun?',
             style: TextStyle(
@@ -227,7 +228,7 @@ class _PenggunaAdminState extends State<PenggunaAdmin> {
           children: [
             KepalaAdmin(
               kecil:
-                  '${DataAdmin.ribuan(DataAdmin.totalPengguna)} akun terdaftar',
+                  '${DataAdmin.ribuan(StorePenggunaAdmin.instance.total)} akun terdaftar',
               judul: 'Manajemen Pengguna',
               aksi: [_kolomCari()],
             ),
