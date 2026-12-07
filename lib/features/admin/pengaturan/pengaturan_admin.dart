@@ -11,8 +11,19 @@ import '../widget/kepala_admin.dart';
 /// Isi Pengaturan & Profil Admin (desain: Website UI Admin 06).
 /// Kiri: profil admin (nama, email, kata sandi baru).
 /// Kanan: pengaturan sistem dengan tiga saklar.
-class PengaturanAdmin extends StatelessWidget {
+class PengaturanAdmin extends StatefulWidget {
   const PengaturanAdmin({super.key});
+
+  @override
+  State<PengaturanAdmin> createState() => _PengaturanAdminState();
+}
+
+class _PengaturanAdminState extends State<PengaturanAdmin> {
+  @override
+  void initState() {
+    super.initState();
+    StorePengaturanAdmin.instance.muat();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -234,31 +245,40 @@ class _KartuPengaturanSistem extends StatelessWidget {
                 judul: 'Pendaftaran pengguna baru',
                 ket: 'Izinkan akun baru mendaftar',
                 nilai: s.pendaftaranBuka,
-                onUbah: (v) {
-                  s.ubahPendaftaran(v);
-                  kabari(v ? 'Pendaftaran dibuka.' : 'Pendaftaran ditutup.');
+                onUbah: (v) async {
+                  final ok = await s.ubahPendaftaran(v);
+                  if (!context.mounted) return;
+                  kabari(ok
+                      ? (v ? 'Pendaftaran dibuka.' : 'Pendaftaran ditutup.')
+                      : 'Gagal menyimpan pengaturan.');
                 },
               ),
               _barisSaklar(
                 judul: 'Notifikasi email ke admin',
                 ket: 'Ringkasan mingguan',
                 nilai: s.notifikasiEmail,
-                onUbah: (v) {
-                  s.ubahNotifikasi(v);
-                  kabari(v
-                      ? 'Notifikasi email dinyalakan.'
-                      : 'Notifikasi email dimatikan.');
+                onUbah: (v) async {
+                  final ok = await s.ubahNotifikasi(v);
+                  if (!context.mounted) return;
+                  kabari(ok
+                      ? (v
+                          ? 'Notifikasi email dinyalakan.'
+                          : 'Notifikasi email dimatikan.')
+                      : 'Gagal menyimpan pengaturan.');
                 },
               ),
               _barisSaklar(
                 judul: 'Mode pemeliharaan',
                 ket: 'Tampilkan pengumuman di aplikasi',
                 nilai: s.pemeliharaan,
-                onUbah: (v) {
-                  s.ubahPemeliharaan(v);
-                  kabari(v
-                      ? 'Mode pemeliharaan diaktifkan.'
-                      : 'Mode pemeliharaan dimatikan.');
+                onUbah: (v) async {
+                  final ok = await s.ubahPemeliharaan(v);
+                  if (!context.mounted) return;
+                  kabari(ok
+                      ? (v
+                          ? 'Mode pemeliharaan diaktifkan.'
+                          : 'Mode pemeliharaan dimatikan.')
+                      : 'Gagal menyimpan pengaturan.');
                 },
               ),
               const SizedBox(height: 10),

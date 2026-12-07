@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'api_admin.dart';
 
 /// Satu baris catatan perubahan pengaturan.
 class CatatanPengaturan {
@@ -10,9 +12,7 @@ class CatatanPengaturan {
       '${waktu.hour.toString().padLeft(2, '0')}:${waktu.minute.toString().padLeft(2, '0')}';
 }
 
-/// Pengaturan sistem untuk admin (data CONTOH).
-/// Tersimpan selama aplikasi terbuka. Nanti diganti penyimpanan di database,
-/// dan baru saat itu pengaturan ini benar-benar memengaruhi aplikasi pengguna.
+/// Pengaturan sistem admin, tersimpan di database lewat API.
 class StorePengaturanAdmin extends ChangeNotifier {
   StorePengaturanAdmin._();
   static final StorePengaturanAdmin instance = StorePengaturanAdmin._();
@@ -20,7 +20,7 @@ class StorePengaturanAdmin extends ChangeNotifier {
   bool _pendaftaranBuka = true;
   bool _notifikasiEmail = true;
   bool _pemeliharaan = false;
-  final List<CatatanPengaturan> _catatan = [];
+  List<CatatanPengaturan> _catatan = [];
 
   bool get pendaftaranBuka => _pendaftaranBuka;
   bool get notifikasiEmail => _notifikasiEmail;
@@ -29,29 +29,73 @@ class StorePengaturanAdmin extends ChangeNotifier {
   /// Catatan terbaru di urutan pertama.
   List<CatatanPengaturan> get catatan => List.unmodifiable(_catatan);
 
-  void _catat(String teks) {
-    _catatan.insert(0, CatatanPengaturan(teks, DateTime.now()));
-    if (_catatan.length > 20) _catatan.removeLast();
+  void _terapkan(Map<String, dynamic> j) {
+    _pendaftaranBuka = j['pendaftaran_buka'] as bool;
+    _notifikasiEmail = j['notifikasi_email'] as bool;
+    _pemeliharaan = j['pemeliharaan'] as bool;
+    _catatan = [
+      for (final c in (j['catatan'] as List))
+        CatatanPengaturan(
+          c['teks'] as String,
+          DateTime.parse(c['waktu'] as String).toLocal(),
+        ),
+    ];
+    notifyListeners();
   }
 
-  void ubahPendaftaran(bool nilai) {
-    if (nilai == _pendaftaranBuka) return;
+  Future<void> muat() async {
+    try {
+      final res = await ApiAdmin.get('/admin/pengaturan');
+      if (res.statusCode != 200) return;
+      _terapkan(jsonDecode(res.body) as Map<String, dynamic>);
+    } catch (_) {}
+  }
+
+  /// true = tersimpan di server.
+  Future<bool> _simpan(Map<String, dynamic> isi) async {
+    try {
+      final res = await ApiAdmin.kirim('PATCH', '/admin/pengaturan', isi);
+      if (res.statusCode == 200) {
+        _terapkan(jsonDecode(res.body) as Map<String, dynamic>);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  Future<bool> ubahPendaftaran(bool nilai) async {
+    final lama = _pendaftaranBuka;
     _pendaftaranBuka = nilai;
-    _catat(nilai ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup');
     notifyListeners();
+    final ok = await _simpan({'pendaftaran_buka': nilai});
+    if (!ok) {
+      _pendaftaranBuka = lama;
+      notifyListeners();
+    }
+    return ok;
   }
 
-  void ubahNotifikasi(bool nilai) {
-    if (nilai == _notifikasiEmail) return;
+  Future<bool> ubahNotifikasi(bool nilai) async {
+    final lama = _notifikasiEmail;
     _notifikasiEmail = nilai;
-    _catat(nilai ? 'Notifikasi email dinyalakan' : 'Notifikasi email dimatikan');
     notifyListeners();
+    final ok = await _simpan({'notifikasi_email': nilai});
+    if (!ok) {
+      _notifikasiEmail = lama;
+      notifyListeners();
+    }
+    return ok;
   }
 
-  void ubahPemeliharaan(bool nilai) {
-    if (nilai == _pemeliharaan) return;
+  Future<bool> ubahPemeliharaan(bool nilai) async {
+    final lama = _pemeliharaan;
     _pemeliharaan = nilai;
-    _catat(nilai ? 'Mode pemeliharaan diaktifkan' : 'Mode pemeliharaan dimatikan');
     notifyListeners();
+    final ok = await _simpan({'pemeliharaan': nilai});
+    if (!ok) {
+      _pemeliharaan = lama;
+      notifyListeners();
+    }
+    return ok;
   }
 }

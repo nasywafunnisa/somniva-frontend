@@ -15,6 +15,12 @@ class PenggunaAdmin extends StatefulWidget {
 }
 
 class _PenggunaAdminState extends State<PenggunaAdmin> {
+  @override
+  void initState() {
+    super.initState();
+    StorePenggunaAdmin.instance.muat();
+  }
+
   static const List<String> _opsiStatus = ['Semua', 'Aktif', 'Nonaktif'];
 
   // Lebar kolom (perbandingan).

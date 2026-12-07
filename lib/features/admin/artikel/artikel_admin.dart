@@ -18,6 +18,12 @@ class ArtikelAdmin extends StatefulWidget {
 }
 
 class _ArtikelAdminState extends State<ArtikelAdmin> {
+  @override
+  void initState() {
+    super.initState();
+    StoreArtikelAdmin.instance.muat();
+  }
+
   static const List<String> _opsiStatus = ['Semua', 'Terbit', 'Draf'];
 
   // Lebar kolom tabel (perbandingan).
@@ -33,10 +39,17 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
   String? _salahJudul;
   String? _salahIsi;
 
+  final _tautan = TextEditingController();
+  bool _mengambil = false;
+  String? _salahTautan;
+  String? _sumberNama;
+  String? _sumberUrl;
+
   @override
   void dispose() {
     _judul.dispose();
     _isi.dispose();
+    _tautan.dispose();
     _fokusJudul.dispose();
     super.dispose();
   }
@@ -61,6 +74,10 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
     _idDiubah = null;
     _salahJudul = null;
     _salahIsi = null;
+    _tautan.clear();
+    _salahTautan = null;
+    _sumberNama = null;
+    _sumberUrl = null;
   }
 
   void _baru() {
@@ -76,8 +93,47 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
       _idDiubah = a.id;
       _salahJudul = null;
       _salahIsi = null;
+      _tautan.clear();
+      _salahTautan = null;
+      _sumberNama = a.sumberNama;
+      _sumberUrl = a.sumberUrl;
     });
     _fokusJudul.requestFocus();
+  }
+
+  Future<void> _ambil() async {
+    final url = _tautan.text.trim();
+    if (url.isEmpty) {
+      setState(() => _salahTautan = 'Tempel tautan artikel dulu.');
+      return;
+    }
+    setState(() {
+      _mengambil = true;
+      _salahTautan = null;
+    });
+    try {
+      final h = await StoreArtikelAdmin.instance.impor(url);
+      if (!mounted) return;
+      setState(() {
+        _judul.text = h.judul;
+        _isi.text = h.isi;
+        _kategori = h.kategori;
+        _sumberNama = h.sumberNama;
+        _sumberUrl = h.sumberUrl;
+        _salahJudul = null;
+        _salahIsi = null;
+        _mengambil = false;
+      });
+      _pesan(h.isi.isEmpty
+          ? 'Judul terisi. Ringkasan tidak ditemukan, tulis sendiri ya.'
+          : 'Data terisi. Periksa dulu, lalu simpan sebagai draf.');
+    } on GalatImpor catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _mengambil = false;
+        _salahTautan = e.pesan;
+      });
+    }
   }
 
   void _simpan({required bool terbit}) {
@@ -85,7 +141,8 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
     final isi = _isi.text.trim();
 
     final salahJudul = judul.length < 5 ? 'Judul minimal 5 karakter.' : null;
-    final salahIsi = isi.length < 20 ? 'Isi artikel minimal 20 karakter.' : null;
+    final salahIsi =
+        isi.length < 20 ? 'Isi artikel minimal 20 karakter.' : null;
     if (salahJudul != null || salahIsi != null) {
       setState(() {
         _salahJudul = salahJudul;
@@ -101,13 +158,16 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
       kategoriArtikel: _kategori,
       isi: isi,
       terbit: terbit,
+      sumberNama: _sumberNama,
+      sumberUrl: _sumberUrl,
     );
     setState(_kosongkanEditor);
 
     if (terbit) {
       _pesan(sedangUbah ? 'Perubahan diterbitkan.' : 'Artikel diterbitkan.');
     } else {
-      _pesan(sedangUbah ? 'Perubahan disimpan sebagai draf.' : 'Draf disimpan.');
+      _pesan(
+          sedangUbah ? 'Perubahan disimpan sebagai draf.' : 'Draf disimpan.');
     }
   }
 
@@ -337,14 +397,31 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
             flex: _fJudul,
             child: Padding(
               padding: const EdgeInsets.only(right: 14),
-              child: Text(
-                a.judul,
-                style: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
-                  height: 1.3,
-                  color: AppColors.hijauGelap,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    a.judul,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                      color: AppColors.hijauGelap,
+                    ),
+                  ),
+                  if (a.sumberNama != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        'Sumber: ${a.sumberNama}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.teksSekunder,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -421,6 +498,53 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
             ],
           ),
           const SizedBox(height: 14),
+          if (!sedangUbah) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _kolom(
+                    controller: _tautan,
+                    hint: 'Tempel tautan artikel...',
+                    galat: _salahTautan,
+                    onUbah: (_) {
+                      if (_salahTautan != null) {
+                        setState(() => _salahTautan = null);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  height: 56,
+                  child: OutlinedButton(
+                    onPressed: _mengambil ? null : _ambil,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.hijauGelap,
+                      side: const BorderSide(
+                          color: AppColors.hijauSedang, width: 1.6),
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                    ),
+                    child: _mengambil
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2.4),
+                          )
+                        : const Text(
+                            'Ambil',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w700),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
           _label('Judul'),
           const SizedBox(height: 8),
           _kolom(
@@ -432,6 +556,18 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
               if (_salahJudul != null) setState(() => _salahJudul = null);
             },
           ),
+          if (_sumberNama != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8, left: 6),
+              child: Text(
+                'Sumber: $_sumberNama',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.teksSekunder,
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
           ChipFilterAdmin(
             opsi: StoreArtikelAdmin.kategori,
@@ -476,7 +612,8 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
               onPressed: () => _simpan(terbit: false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.hijauGelap,
-                side: const BorderSide(color: AppColors.hijauSedang, width: 1.6),
+                side:
+                    const BorderSide(color: AppColors.hijauSedang, width: 1.6),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(28),
                 ),

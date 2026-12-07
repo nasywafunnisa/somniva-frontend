@@ -23,6 +23,7 @@ class _ProgramAdminState extends State<ProgramAdmin> {
   @override
   void initState() {
     super.initState();
+    StoreProgramAdmin.instance.muat();
     final semua = StoreProgramAdmin.instance.semua;
     _idTerpilih = semua.isEmpty ? null : semua.first.id;
   }
@@ -195,7 +196,11 @@ class _ProgramAdminState extends State<ProgramAdmin> {
       listenable: StoreProgramAdmin.instance,
       builder: (context, _) {
         final semua = StoreProgramAdmin.instance.semua;
-        if (_idTerpilih == null && semua.isNotEmpty) {
+        // Data bisa selesai dimuat setelah halaman terbuka, atau program yang
+        // dipilih sudah terhapus: pilih yang pertama.
+        if ((_idTerpilih == null ||
+                StoreProgramAdmin.instance.ambil(_idTerpilih!) == null) &&
+            semua.isNotEmpty) {
           _idTerpilih = semua.first.id;
         }
         final terpilih = _idTerpilih == null
