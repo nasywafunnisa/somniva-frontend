@@ -285,7 +285,7 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
       ),
-    );
+    ).denganTooltip('Kosongkan editor untuk menulis artikel baru');
   }
 
   // ---------- Kartu daftar ----------
@@ -452,8 +452,14 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
               spacing: 8,
               runSpacing: 6,
               children: [
-                TombolKecilAdmin(teks: 'Ubah', onTap: () => _ubah(a)),
-                TombolKecilAdmin(teks: 'Hapus', onTap: () => _hapus(a)),
+                TombolKecilAdmin(
+                  teks: 'Ubah',
+                  onTap: () => _ubah(a),
+                ),
+                TombolKecilAdmin(
+                  teks: 'Hapus',
+                  onTap: () => _hapus(a),
+                ),
               ],
             ),
           ),
@@ -494,7 +500,7 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
                     'Batal ubah',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
-                ),
+                ).denganTooltip('Batalkan perubahan dan kosongkan editor'),
             ],
           ),
           const SizedBox(height: 14),
@@ -540,7 +546,7 @@ class _ArtikelAdminState extends State<ArtikelAdmin> {
                                 fontSize: 16, fontWeight: FontWeight.w700),
                           ),
                   ),
-                ),
+                ).denganTooltip('Isi judul dan ringkasan otomatis dari tautan'),
               ],
             ),
             const SizedBox(height: 16),

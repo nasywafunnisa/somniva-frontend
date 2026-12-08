@@ -259,7 +259,7 @@ class _ProgramAdminState extends State<ProgramAdmin> {
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
       ),
-    );
+    ).denganTooltip('Buat program tidur baru berstatus draf');
   }
 
   // ---------- Kartu daftar program ----------
@@ -337,7 +337,8 @@ class _ProgramAdminState extends State<ProgramAdmin> {
                     child: LencanaStatusAdmin(
                       teks: p.status.label,
                       menonjol: p.status == StatusProgram.aktif,
-                    ),
+                    ).denganTooltip(
+                        'Aktif: dipakai pengguna. Draf: belum diterbitkan. Nonaktif: dihentikan sementara.'),
                   ),
                 ),
                 Expanded(
@@ -473,7 +474,7 @@ class _ProgramAdminState extends State<ProgramAdmin> {
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
               ),
-            ),
+            ).denganTooltip('Tambah tugas di hari berikutnya (maksimal 30)'),
           ],
         ],
       ),
@@ -513,7 +514,11 @@ class _ProgramAdminState extends State<ProgramAdmin> {
               ),
             ),
           ),
-          TombolKecilAdmin(teks: 'Ubah', onTap: () => _ubahTugas(p, t)),
+          TombolKecilAdmin(
+            teks: 'Ubah',
+            tooltip: 'Ubah teks tugas hari ini',
+            onTap: () => _ubahTugas(p, t),
+          ),
         ],
       ),
     );

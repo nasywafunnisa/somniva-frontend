@@ -3,6 +3,7 @@ import '../../../core/app_colors.dart';
 import '../../../core/data_admin.dart';
 import '../../../core/store_tema.dart';
 import '../../../shared/kartu_somniva.dart';
+import '../widget/komponen_admin.dart';
 
 /// Isi Dashboard Admin (desain revisi: Dashboard web admin).
 /// Hanya data agregat, tidak ada data pribadi pengguna.
@@ -171,7 +172,7 @@ class _KepalaDashboard extends StatelessWidget {
                   size: 20, color: AppColors.hijauGelap),
             ),
           ),
-        ),
+        ).denganTooltip('Ganti tampilan terang atau gelap'),
       ],
     );
   }

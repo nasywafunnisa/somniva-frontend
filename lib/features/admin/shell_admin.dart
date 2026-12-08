@@ -9,11 +9,16 @@ import 'dashboard/dashboard_admin.dart';
 import 'pengaturan/pengaturan_admin.dart';
 import 'pengguna/pengguna_admin.dart';
 import 'program/program_admin.dart';
+import '../../core/api_admin.dart';
+import 'widget/komponen_admin.dart';
 
 class _MenuAdmin {
   final String nama;
   final IconData ikon;
-  const _MenuAdmin(this.nama, this.ikon);
+  const _MenuAdmin(
+    this.nama,
+    this.ikon,
+  );
 }
 
 /// Kerangka WEB ADMIN setelah login: sidebar kiri + isi halaman di kanan.
@@ -41,10 +46,48 @@ class _ShellAdminState extends State<ShellAdmin> {
     _MenuAdmin('Pengguna', Icons.people_outline_rounded),
     _MenuAdmin('Artikel & Edukasi', Icons.article_outlined),
     _MenuAdmin('Program Tidur', Icons.check_rounded),
-    _MenuAdmin('Pengaturan', Icons.tune_rounded),
+    _MenuAdmin(
+      'Pengaturan',
+      Icons.tune_rounded,
+    ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    ApiAdmin.onSesiHabis = _sesiHabis;
+  }
+
+  @override
+  void dispose() {
+    ApiAdmin.onSesiHabis = null;
+    super.dispose();
+  }
+
+  /// Token ditolak server (kedaluwarsa): kembali ke login dengan pesan.
+  void _sesiHabis() {
+    if (!mounted) return;
+    final pesan = ScaffoldMessenger.of(context);
+    _keluar();
+    pesan.showSnackBar(
+      const SnackBar(content: Text('Sesi berakhir. Silakan masuk lagi.')),
+    );
+  }
+
+  /// Menanyakan dulu sebelum mengakhiri sesi.
+  Future<void> _tanyaKeluar() async {
+    final ya = await konfirmasiAdmin(
+      context,
+      judul: 'Keluar dari admin?',
+      isi: 'Sesi Anda akan diakhiri dan Anda perlu masuk lagi.',
+      labelYa: 'Keluar',
+    );
+    if (ya && mounted) _keluar();
+  }
+
+  /// Mencabut token di server lalu kembali ke halaman login.
   void _keluar() {
+    ApiAdmin.keluar();
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginAdminPage()),
       (route) => false,
@@ -366,7 +409,7 @@ class _ShellAdminState extends State<ShellAdmin> {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
                     hoverColor: AppColors.hijauMuda,
-                    onTap: _keluar,
+                    onTap: _tanyaKeluar,
                     child: const SizedBox(
                       width: 40,
                       height: 36,
@@ -406,16 +449,20 @@ class _ShellAdminState extends State<ShellAdmin> {
                           color: AppColors.hijauGelap,
                         ),
                       ),
-                      GestureDetector(
-                        onTap: _keluar,
-                        child: const MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: Text(
-                            'Keluar',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.teksSekunder,
+                      Tooltip(
+                        message: 'Akhiri sesi admin',
+                        waitDuration: const Duration(milliseconds: 300),
+                        child: GestureDetector(
+                          onTap: _tanyaKeluar,
+                          child: const MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: Text(
+                              'Keluar',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.teksSekunder,
+                              ),
                             ),
                           ),
                         ),

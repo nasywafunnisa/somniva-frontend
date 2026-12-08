@@ -8,19 +8,23 @@ class TombolBulanAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.krim,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: StoreTema.instance.balik,
-        child: const SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(
-            Icons.dark_mode_outlined,
-            size: 20,
-            color: AppColors.hijauGelap,
+    return Tooltip(
+      message: 'Ganti tampilan terang atau gelap',
+      waitDuration: const Duration(milliseconds: 300),
+      child: Material(
+        color: AppColors.krim,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: StoreTema.instance.balik,
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(
+              Icons.dark_mode_outlined,
+              size: 20,
+              color: AppColors.hijauGelap,
+            ),
           ),
         ),
       ),

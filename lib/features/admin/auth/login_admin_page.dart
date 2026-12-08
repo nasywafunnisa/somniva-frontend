@@ -157,6 +157,9 @@ class _LoginAdminPageState extends State<LoginAdminPage> {
             validator: Validator.sandi,
             ikonKanan: IconButton(
               onPressed: () => setState(() => _lihatSandi = !_lihatSandi),
+              tooltip: _lihatSandi
+                  ? 'Sembunyikan kata sandi'
+                  : 'Tampilkan kata sandi',
               icon: Icon(
                 _lihatSandi
                     ? Icons.visibility_off_outlined

@@ -7,6 +7,7 @@ import '../../../shared/kartu_somniva.dart';
 import '../../../shared/kolom_teks_somniva.dart';
 import '../../../shared/saklar_somniva.dart';
 import '../widget/kepala_admin.dart';
+import '../widget/komponen_admin.dart';
 
 /// Isi Pengaturan & Profil Admin (desain: Website UI Admin 06).
 /// Kiri: profil admin (nama, email, kata sandi baru).
@@ -172,6 +173,9 @@ class _KartuProfilAdminState extends State<_KartuProfilAdmin> {
               onSubmitted: (_) => _simpan(),
               ikonKanan: IconButton(
                 onPressed: () => setState(() => _lihatSandi = !_lihatSandi),
+                tooltip: _lihatSandi
+                    ? 'Sembunyikan kata sandi'
+                    : 'Tampilkan kata sandi',
                 icon: Icon(
                   _lihatSandi
                       ? Icons.visibility_off_outlined
@@ -244,8 +248,20 @@ class _KartuPengaturanSistem extends StatelessWidget {
               _barisSaklar(
                 judul: 'Pendaftaran pengguna baru',
                 ket: 'Izinkan akun baru mendaftar',
+                bantuan:
+                    'Kalau dimatikan, orang baru tidak bisa membuat akun dan akan melihat pesan bahwa pendaftaran ditutup. Pengguna yang sudah punya akun tidak terpengaruh.',
                 nilai: s.pendaftaranBuka,
                 onUbah: (v) async {
+                  if (!v) {
+                    final ya = await konfirmasiAdmin(
+                      context,
+                      judul: 'Tutup pendaftaran?',
+                      isi:
+                          'Orang baru tidak akan bisa membuat akun sampai pendaftaran dibuka lagi.',
+                      labelYa: 'Ya, tutup',
+                    );
+                    if (!ya) return;
+                  }
                   final ok = await s.ubahPendaftaran(v);
                   if (!context.mounted) return;
                   kabari(ok
@@ -256,6 +272,8 @@ class _KartuPengaturanSistem extends StatelessWidget {
               _barisSaklar(
                 judul: 'Notifikasi email ke admin',
                 ket: 'Ringkasan mingguan',
+                bantuan:
+                    'Pengaturan ini sudah tersimpan, tetapi pengiriman email belum aktif di versi ini.',
                 nilai: s.notifikasiEmail,
                 onUbah: (v) async {
                   final ok = await s.ubahNotifikasi(v);
@@ -270,8 +288,20 @@ class _KartuPengaturanSistem extends StatelessWidget {
               _barisSaklar(
                 judul: 'Mode pemeliharaan',
                 ket: 'Tampilkan pengumuman di aplikasi',
+                bantuan:
+                    'Menandai aplikasi sedang dalam perbaikan. Aplikasi pengguna membaca status ini dan dapat menampilkan pengumuman.',
                 nilai: s.pemeliharaan,
                 onUbah: (v) async {
+                  if (v) {
+                    final ya = await konfirmasiAdmin(
+                      context,
+                      judul: 'Aktifkan mode pemeliharaan?',
+                      isi:
+                          'Aplikasi pengguna akan menandai bahwa sistem sedang dalam perbaikan.',
+                      labelYa: 'Ya, aktifkan',
+                    );
+                    if (!ya) return;
+                  }
                   final ok = await s.ubahPemeliharaan(v);
                   if (!context.mounted) return;
                   kabari(ok
@@ -338,6 +368,7 @@ class _KartuPengaturanSistem extends StatelessWidget {
   Widget _barisSaklar({
     required String judul,
     required String ket,
+    required String bantuan,
     required bool nilai,
     required ValueChanged<bool> onUbah,
   }) {
@@ -349,13 +380,21 @@ class _KartuPengaturanSistem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  judul,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.hijauGelap,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        judul,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.hijauGelap,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    BantuanAdmin(judul: judul, penjelasan: bantuan),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(
