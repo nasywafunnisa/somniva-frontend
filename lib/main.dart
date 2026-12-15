@@ -8,6 +8,7 @@ import 'features/auth/gerbang_awal.dart';
 import 'features/auth/login_page.dart';
 import 'features/splash/splash_page.dart';
 import 'core/servis_auth.dart';
+import 'core/servis_notifikasi.dart';
 
 /// Ubah jadi true kalau ingin MELIHAT tampilan aplikasi (splash + onboarding)
 /// di Chrome saat pengembangan. Kembalikan ke false untuk versi web asli.
@@ -17,6 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Tema dibaca dulu supaya layar pertama sudah benar (tanpa berkedip terang).
   await StoreTema.instance.muat();
+  await ServisNotifikasi.instance.siapkan();
   runApp(const SomnivaApp());
 }
 

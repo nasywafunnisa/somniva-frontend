@@ -6,6 +6,7 @@ import '../../shared/kartu_somniva.dart';
 import '../../shared/saklar_somniva.dart';
 import '../../shared/tombol_somniva.dart';
 import '../../shared/util.dart';
+import '../../core/servis_notifikasi.dart';
 
 /// Pengingat Jadwal Tidur untuk HP (desain: Mobile App UI 14).
 /// Dibuka dari Wind-Down Routine ("Atur pengingat wind-down").
@@ -82,12 +83,26 @@ class _PengingatPageState extends State<PengingatPage> {
     if (!mounted) return;
     setState(() => _menyimpan = false);
     final pesan = galat == null
-        ? 'Pengingat disimpan. Notifikasi di HP dibuat di tahap berikutnya.'
+        ? _pesanJadwal(StorePengingat.instance.hasilJadwal)
         : 'Belum tersimpan. $galat';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(behavior: SnackBarBehavior.floating, content: Text(pesan)),
     );
     if (galat == null) Navigator.of(context).pop();
+  }
+
+  /// Pesan hasil memasang notifikasi di HP, sesuai kenyataannya.
+  String _pesanJadwal(HasilJadwal hasil) {
+    return switch (hasil) {
+      HasilJadwal.berhasil => 'Pengingat disimpan dan dijadwalkan di HP.',
+      HasilJadwal.izinDitolak =>
+        'Pengingat disimpan, tapi izin notifikasi belum diberikan. '
+            'Aktifkan di Pengaturan HP, Notifikasi, Somniva.',
+      HasilJadwal.tidakDidukung =>
+        'Pengingat disimpan. Notifikasi hanya berbunyi di aplikasi HP.',
+      HasilJadwal.gagal =>
+        'Pengingat disimpan, tapi jadwal di HP gagal dibuat. Coba simpan lagi.',
+    };
   }
 
   String get _awalan => _hari.every((e) => e) ? 'Setiap hari' : 'Hari aktif';

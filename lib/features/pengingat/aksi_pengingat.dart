@@ -29,7 +29,7 @@ Future<void> aktifkanPengingatDariRekomendasi(
     SnackBar(
       behavior: SnackBarBehavior.floating,
       content: Text(
-        'Pengingat wind-down diatur pukul $windDown. Notifikasi sungguhan dibuat di tahap berikutnya.',
+        'Pengingat wind-down diatur pukul $windDown. Pengingat diaktifkan.',
       ),
       action: denganTombolAtur
           ? SnackBarAction(
