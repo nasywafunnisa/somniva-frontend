@@ -7,6 +7,7 @@ import '../../shared/tombol_somniva.dart';
 import 'grid_hari.dart';
 import 'kartu_tugas.dart';
 import '../relaksasi/latihan_relaksasi_page.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Program 14 Hari untuk HP (desain: Mobile App UI 08). Tab "Program".
 class ProgramMobile extends StatefulWidget {
@@ -72,27 +73,28 @@ class _ProgramMobileState extends State<ProgramMobile> {
                 const SizedBox(height: 14),
                 KartuTugas(hari: hari),
                 const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: store.hariAktif >= StoreProgram.total
-                        ? null
-                        : () async {
-                            final galat = await store.majuSatuHariDemo();
-                            if (!context.mounted) return;
-                            pesanProgram(context, galat);
-                            setState(() => _pilih = null);
-                          },
-                    child: const Text(
-                      'Mode demo: lanjut ke hari berikutnya',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.teksSekunder,
+                if (kDebugMode)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: store.hariAktif >= StoreProgram.total
+                          ? null
+                          : () async {
+                              final galat = await store.majuSatuHariDemo();
+                              if (!context.mounted) return;
+                              pesanProgram(context, galat);
+                              setState(() => _pilih = null);
+                            },
+                      child: const Text(
+                        'Mode demo: lanjut ke hari berikutnya',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.teksSekunder,
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

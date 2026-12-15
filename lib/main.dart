@@ -10,9 +10,11 @@ import 'features/splash/splash_page.dart';
 import 'core/servis_auth.dart';
 import 'core/servis_notifikasi.dart';
 
-/// Ubah jadi true kalau ingin MELIHAT tampilan aplikasi (splash + onboarding)
-/// di Chrome saat pengembangan. Kembalikan ke false untuk versi web asli.
-const bool lihatSebagaiAplikasi = true;
+/// Aktifkan lewat `--dart-define=LIHAT_SEBAGAI_APLIKASI=true` untuk melihat
+/// tampilan aplikasi (splash dan onboarding) di Chrome saat pengembangan.
+/// Tanpa opsi itu, web berjalan sebagai versi web asli.
+const bool lihatSebagaiAplikasi =
+    bool.fromEnvironment('LIHAT_SEBAGAI_APLIKASI');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

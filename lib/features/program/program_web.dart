@@ -9,6 +9,7 @@ import 'grid_hari.dart';
 import 'tahapan_program.dart';
 import 'kartu_tugas.dart';
 import '../../shared/dialog_konfirmasi.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Program 14 Hari untuk WEB (desain: Website UI 08).
 class ProgramWeb extends StatefulWidget {
@@ -137,28 +138,30 @@ class _ProgramWebState extends State<ProgramWeb> {
             ),
           ),
         ),
-        const SizedBox(height: 4),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: store.hariAktif >= StoreProgram.total
-                ? null
-                : () async {
-                    final galat = await store.majuSatuHariDemo();
-                    if (!context.mounted) return;
-                    pesanProgram(context, galat);
-                    setState(() => _pilih = null);
-                  },
-            child: const Text(
-              'Mode demo: lanjut ke hari berikutnya',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.teksSekunder,
+        if (kDebugMode) ...[
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: store.hariAktif >= StoreProgram.total
+                  ? null
+                  : () async {
+                      final galat = await store.majuSatuHariDemo();
+                      if (!context.mounted) return;
+                      pesanProgram(context, galat);
+                      setState(() => _pilih = null);
+                    },
+              child: const Text(
+                'Mode demo: lanjut ke hari berikutnya',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.teksSekunder,
+                ),
               ),
             ),
           ),
-        ),
+        ]
       ],
     );
 
