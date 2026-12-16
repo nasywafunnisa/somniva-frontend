@@ -3,10 +3,7 @@ import '../../core/app_colors.dart';
 import '../../core/servis_auth.dart';
 import '../../shared/kolom_teks_somniva.dart';
 import '../../shared/tombol_somniva.dart';
-
-/// Panjang minimal kata sandi baru. Harus sama dengan aturan di server
-/// (GantiSandiRequest).
-const int _minSandi = 8;
+import '../../core/validator.dart';
 
 /// Membuka dialog "Ganti kata sandi". Kalau berhasil, menampilkan pesan
 /// bahwa sesi di perangkat lain ikut berakhir.
@@ -152,7 +149,7 @@ class _DialogGantiSandiState extends State<_DialogGantiSandi> {
                 KolomTeks(
                   label: 'Kata sandi baru',
                   controller: _baru,
-                  hint: 'Minimal $_minSandi karakter',
+                  hint: 'Minimal ${Validator.minSandi} karakter',
                   sembunyikan: !_lihat,
                   aksi: TextInputAction.next,
                   ikonKanan: _ikonLihat(),
@@ -160,8 +157,8 @@ class _DialogGantiSandiState extends State<_DialogGantiSandi> {
                     if (v == null || v.isEmpty) {
                       return 'Kata sandi baru wajib diisi.';
                     }
-                    if (v.length < _minSandi) {
-                      return 'Minimal $_minSandi karakter.';
+                    if (v.length < Validator.minSandi) {
+                      return 'Minimal ${Validator.minSandi} karakter.';
                     }
                     if (v == _lama.text) {
                       return 'Harus berbeda dari kata sandi lama.';

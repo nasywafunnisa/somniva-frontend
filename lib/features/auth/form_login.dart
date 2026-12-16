@@ -122,7 +122,7 @@ class _FormLoginState extends State<FormLogin> {
             sembunyikan: !_lihatSandi,
             aksi: TextInputAction.done,
             onSubmitted: (_) => _masuk(),
-            validator: Validator.sandi,
+            validator: Validator.sandiMasuk,
             ikonKanan: IconButton(
               onPressed: () => setState(() => _lihatSandi = !_lihatSandi),
               tooltip: _lihatSandi

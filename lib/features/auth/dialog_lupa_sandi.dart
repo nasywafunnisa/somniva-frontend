@@ -145,7 +145,7 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
       case 1:
         return 'Kode 6 digit dikirim ke ${_email.text.trim()}.';
       default:
-        return 'Pilih kata sandi baru, minimal 6 karakter.';
+        return 'Pilih kata sandi baru, minimal ${Validator.minSandi} karakter.';
     }
   }
 
@@ -335,7 +335,7 @@ class _DialogLupaSandiState extends State<_DialogLupaSandi> {
           KolomTeks(
             label: 'Kata sandi baru',
             controller: _sandi,
-            hint: 'Minimal 6 karakter',
+            hint: 'Minimal ${Validator.minSandi} karakter',
             sembunyikan: !_lihat,
             aksi: TextInputAction.next,
             validator: Validator.sandi,

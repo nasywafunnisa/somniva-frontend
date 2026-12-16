@@ -244,7 +244,7 @@ class _FormRegisterState extends State<FormRegister> {
       KolomTeks(
         label: 'Kata sandi',
         controller: _sandi,
-        hint: 'Minimal 6 karakter',
+        hint: 'Minimal ${Validator.minSandi} karakter',
         sembunyikan: !_lihatSandi,
         aksi: TextInputAction.done,
         onSubmitted: (_) => _daftar(),
