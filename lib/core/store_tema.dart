@@ -15,10 +15,10 @@ class StoreTema extends ChangeNotifier {
   static const String _kunciPilihan = 'tema_pilihan';
 
   // Yang sedang tampil (bisa berupa pratinjau di halaman Tampilan).
-  PilihanTema _pilihan = PilihanTema.sistem;
+  PilihanTema _pilihan = PilihanTema.terang;
 
   // Yang sudah disimpan.
-  PilihanTema _pilihanTersimpan = PilihanTema.sistem;
+  PilihanTema _pilihanTersimpan = PilihanTema.terang;
 
   bool _gelapTerakhir = false;
 
@@ -33,7 +33,7 @@ class StoreTema extends ChangeNotifier {
       final nama = p.getString(_kunciPilihan);
       _pilihan = PilihanTema.values.firstWhere(
         (e) => e.name == nama,
-        orElse: () => PilihanTema.sistem,
+        orElse: () => PilihanTema.terang,
       );
     } catch (_) {
       // Dibiarkan memakai bawaan.
