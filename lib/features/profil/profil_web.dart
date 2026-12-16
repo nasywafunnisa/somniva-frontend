@@ -5,6 +5,7 @@ import '../../core/app_colors.dart';
 import '../../shared/kartu_somniva.dart';
 import 'bagian_profil.dart';
 import 'form_profil_web.dart';
+import 'dialog_ganti_sandi.dart';
 
 /// Profil & Privasi untuk WEB (desain: Website UI 11).
 class ProfilWeb extends StatelessWidget {
@@ -153,7 +154,7 @@ class ProfilWeb extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Unduh salinan datamu atau hapus riwayat tidur kapan saja.',
+          'Unduh salinan datamu, ganti kata sandi, atau hapus riwayat tidur kapan saja.',
           style: TextStyle(
             fontSize: 14.5,
             fontWeight: FontWeight.w500,
@@ -168,6 +169,10 @@ class ProfilWeb extends StatelessWidget {
             TombolGarisKecil(
               teks: 'Unduh data saya',
               onTap: () => AksiPrivasi.unduhData(context),
+            ),
+            TombolGarisKecil(
+              teks: 'Ganti kata sandi',
+              onTap: () => tampilkanGantiSandi(context),
             ),
             TombolGarisKecil(
               teks: 'Hapus riwayat tidur',

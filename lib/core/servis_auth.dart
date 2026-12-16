@@ -352,6 +352,26 @@ class ServisAuth {
     return null;
   }
 
+  /// Mengganti kata sandi akun yang sedang masuk. Server memeriksa [lama]
+  /// dan mencabut sesi di perangkat lain; sesi di perangkat ini tetap berlaku.
+  /// null = berhasil, selain itu pesan galat.
+  Future<String?> gantiSandi({
+    required String lama,
+    required String baru,
+    required String konfirmasi,
+  }) async {
+    try {
+      await panggilAuth('PUT', '/akun/sandi', isi: {
+        'password_lama': lama,
+        'password_baru': baru,
+        'password_baru_confirmation': konfirmasi,
+      });
+      return null;
+    } on GalatAuth catch (e) {
+      return e.pesan;
+    }
+  }
+
   // ---------------------------------------------------------------------
   // Lupa kata sandi
   // ---------------------------------------------------------------------

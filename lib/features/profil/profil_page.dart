@@ -14,6 +14,7 @@ import 'bagian_profil.dart';
 import '../tampilan/tampilan_page.dart';
 import 'privasi_page.dart';
 import '../../shared/dialog_konfirmasi.dart';
+import 'dialog_ganti_sandi.dart';
 
 /// Tab Profil untuk HP (desain: Mobile App UI 20), tampil di dalam ShellMobile.
 class ProfilTab extends StatelessWidget {
@@ -145,6 +146,11 @@ class ProfilTab extends StatelessWidget {
                       ikon: Icons.shield_outlined,
                       teks: 'Privasi data',
                       onTap: () => _buka(context, const PrivasiPage()),
+                    ),
+                    BarisMenuProfil(
+                      ikon: Icons.lock_outline_rounded,
+                      teks: 'Ganti kata sandi',
+                      onTap: () => tampilkanGantiSandi(context),
                     ),
                     BarisMenuProfil(
                       ikon: Icons.nightlight_outlined,
