@@ -240,6 +240,13 @@ class StoreTidur extends ChangeNotifier {
   /// Nama lama, sekarang sama dengan [bersihkan].
   void hapusCatatanSaya() => bersihkan();
 
+  /// Mengisi catatan tanpa server. Hanya untuk tes.
+  @visibleForTesting
+  void isiCatatanUntukTes(List<CatatanTidur> catatan) {
+    _catatan = [...catatan]..sort((a, b) => a.tanggal.compareTo(b.tanggal));
+    notifyListeners();
+  }
+
   // ---------------------------------------------------------------------
   // Konversi JSON
   // ---------------------------------------------------------------------
